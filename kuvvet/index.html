@@ -13,7 +13,7 @@
 --bg:light-dark(#ffffff,#0d0e11);--ink:light-dark(#111317,#f1f1ee);--mute:light-dark(#5d626b,#9da2ab);
 --sf:light-dark(#f1f2f4,#18191e);--sf2:light-dark(#e5e7eb,#23252c);--line:light-dark(#dcdfe4,#2c2f37);
 --blue:light-dark(#1b56d6,#4f8cff);--red:light-dark(#d92a24,#ff5a4f);--yel:light-dark(#d99a00,#f5b70a);
---grn:light-dark(#15924f,#2fc274);--onblue:#fff;--doneBg:light-dark(#e3f5ea,#12301f)}
+--grn:light-dark(#15924f,#2fc274);--fig:light-dark(#1d2129,#eceef1);--figfar:light-dark(#9aa1ad,#5e6570);--eq:light-dark(#cdd2da,#353a44);--eqd:light-dark(#7d8592,#9199a6);--plate:#d92a24;--onblue:#fff;--doneBg:light-dark(#e3f5ea,#12301f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -85,6 +85,22 @@ h3{font-size:19px;font-weight:700}
 /* lists */
 .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .av{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 15px "Barlow Condensed",sans-serif;flex:none;color:#fff}
+/* animation */
+.av.thumb{padding:1px;overflow:hidden}
+.av.thumb svg,.exth svg{width:100%;height:100%;display:block}
+.exth{width:46px;height:46px;border-radius:12px;flex:none;margin-top:2px;overflow:hidden}
+.stage{position:relative;border-radius:18px;background:color-mix(in srgb,var(--mc) 9%,var(--sf));overflow:hidden;margin-bottom:12px}
+.stage svg{display:block;width:100%;height:min(68vw,300px);margin:0 auto}
+.stagec{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.stagec button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--bg);font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.howg{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:start}
+.bmap{display:block;width:100%;height:auto}
+.bmap text{font:11px Barlow,sans-serif;fill:var(--mute)}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px}
+.steps li::marker{font-weight:700;color:var(--blue)}
+.tips{margin:12px 0 0;padding:12px 14px;background:var(--sf);border-radius:12px;font-size:15px}
+.mgrid{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:520px){.howg,.mgrid{grid-template-columns:minmax(0,1fr)}.howg .bmap,.mgrid .bmap{max-width:200px;margin:0 auto}}
 /* workout overlay */
 #wo{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
 #woHead{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -326,7 +342,322 @@ rower|Kürek Ergometresi|kardiyo|mc|c|sirt
 ellip|Eliptik|kardiyo|mc|c|
 stair|Merdiven Makinesi|kardiyo|mc|t|
 rope|İp Atlama|kardiyo|ot|t|
-swim|Yüzme|kardiyo|ot|c|tum`.split('\n').map(l=>{const[id,name,m,e,k,s]=l.split('|');return{id,name,m,e,k,sec:s?s.split(','):[]}});
+swim|Yüzme|kardiyo|ot|c|tum
+seated_db_press|Seated Shoulder Press (Dambıl)|omuz|db|w|triceps
+smith_ohp|Shoulder Press (Smith)|omuz|sm|w|triceps
+incline_fly|Incline Fly (Dambıl)|gogus|db|w|omuz
+diamond_pu|Diamond Şınav|triceps|bw|bw|gogus
+decline_pu|Decline Şınav|gogus|bw|bw|omuz,triceps
+rev_lunge|Reverse Lunge (Dambıl)|quad|db|w|kalca
+sumo_squat|Sumo Squat (Dambıl)|quad|db|w|kalca,hams
+single_row_cb|Tek Kol Cable Row|sirt|cb|w|biceps
+trap_bar|Trap Bar Deadlift|quad|ot|w|kalca,hams,sirt
+machine_preacher|Preacher Curl (Makine)|biceps|mc|w|
+cable_lat_pd|Cable Pullover|sirt|cb|w|
+jumping_jack|Jumping Jack|kardiyo|bw|t|tum`.split('\n').map(l=>{const[id,name,m,e,k,s]=l.split('|');return{id,name,m,e,k,sec:s?s.split(','):[]}});
+/* ---------- form animations ---------- */
+const G=186,TL=40,UA=24,FA=22,THL=31,SHL=30,FTL=11,RD=Math.PI/180;
+const mv=(o,a,l)=>[o[0]+l*Math.cos(a*RD),o[1]+l*Math.sin(a*RD)];
+function ik(F){const d0=Math.hypot(F[0],F[1]);const d=Math.max(4,Math.min(d0,THL+SHL-.3));const th=Math.atan2(F[1],F[0])/RD;const a=Math.acos(Math.max(-1,Math.min(1,(THL*THL+d*d-SHL*SHL)/(2*THL*d))))/RD;const k=th-a;const kn=mv([0,0],k,THL);return[k,Math.atan2(F[1]-kn[1],F[0]-kn[0])/RD]}
+function solveS(p){const J={hip:[0,0]};J.sh=mv(J.hip,p.b,TL);J.hd=mv(J.sh,p.hd??p.b,15);
+ J.el=mv(J.sh,p.u,UA*(p.ul??1));J.ha=mv(J.el,p.f,FA*(p.fl??1));
+ J.el2=mv(J.sh,p.u2??p.u,UA*(p.ul2??p.ul??1));J.ha2=mv(J.el2,p.f2??p.f,FA*(p.fl2??p.fl??1));
+ if(p.w!=null)J.fi=mv(J.ha,p.w,8);
+ let k=p.k,s=p.s,k2=p.k2??p.k,s2=p.s2??p.s;
+ if(p.F)[k,s]=ik([p.F[0]-p.x,p.F[1]-p.y]);if(p.F2)[k2,s2]=ik([p.F2[0]-p.x,p.F2[1]-p.y]);
+ J.kn=mv(J.hip,k,THL);J.an=mv(J.kn,s,SHL);J.to=mv(J.an,p.ft??s-90,FTL);
+ J.kn2=mv(J.hip,k2,THL);J.an2=mv(J.kn2,s2,SHL);J.to2=mv(J.an2,p.ft2??p.ft??s2-90,FTL);
+ const A=p.an||'h',gy=p.ay??G-3;let d;
+ if(A==='f')d=[p.ax-J.an[0],gy-J.an[1]];else if(A==='f2')d=[p.ax-J.an2[0],gy-J.an2[1]];else if(A==='t')d=[p.ax-J.to[0],gy-J.to[1]];
+ else if(A==='a')d=[p.ax-J.ha[0],p.ay-J.ha[1]];else if(A==='k')d=[p.ax-J.kn[0],(p.ay??G-6)-J.kn[1]];
+ else if(A==='g')d=[p.x,gy-Math.max(J.an[1],J.an2[1],J.to[1]-2,J.to2[1]-2)];else d=[p.x,p.y];
+ for(const q in J)J[q]=[J[q][0]+d[0],J[q][1]+d[1]];J.v='s';return J}
+function solveF(p){const J={};const sy=-TL+(p.se||0);
+ J.hipR=[9,0];J.hipL=[-9,0];J.shR=[17,sy];J.shL=[-17,sy];J.hd=[0,sy-17];J.nk=[0,sy];
+ const ul=UA*(p.ul??1),fl=FA*(p.fl??1);
+ J.el=mv(J.shR,p.u,ul);J.ha=mv(J.el,p.f,fl);J.el2=mv(J.shL,180-p.u,ul);J.ha2=mv(J.el2,180-p.f,fl);
+ const th=THL*(p.seat?.45:1);
+ J.kn=mv(J.hipR,p.k,th);J.an=mv(J.kn,p.s,SHL);J.kn2=mv(J.hipL,180-p.k,th);J.an2=mv(J.kn2,180-p.s,SHL);
+ J.to=[J.an[0]+7,J.an[1]];J.to2=[J.an2[0]-7,J.an2[1]];
+ const d=p.an==='f'?[100,G-3-(p.hop||0)-J.an[1]]:[100,p.y];
+ for(const q in J)J[q]=[J[q][0]+d[0],J[q][1]+d[1]];J.hip=[d[0],d[1]];J.sh=[100,J.shR[1]];J.v='f';return J}
+const FB={u2:'u',f2:'f',k2:'k',s2:'s',hd:'b',ul2:'ul',fl2:'fl'};
+const fbv=(p,q)=>{if(q in FB)return p[FB[q]]??fbv(p,FB[q]);if(q==='ul'||q==='fl')return 1;if(q==='se'||q==='hop')return 0;if(q==='ft')return p.s-90;if(q==='ft2')return(p.s2??p.s)-90;return undefined};
+function lerpPose(a,b,e){const o={...a};for(const q of new Set([...Object.keys(a),...Object.keys(b)])){const av=a[q]??fbv(a,q),bv=b[q]??fbv(b,q);
+ if(typeof av==='number'&&typeof bv==='number')o[q]=av+(bv-av)*e;else if(Array.isArray(av)&&Array.isArray(bv))o[q]=[av[0]+(bv[0]-av[0])*e,av[1]+(bv[1]-av[1])*e];else o[q]=av??bv}return o}
+/* bases */
+const ST={an:'f',ax:100,b:-90,u:90,f:90,k:90,s:90};
+const BN={an:'h',x:115,y:141,b:180,k:20,s:95};
+const BENCH={t:'bench',x1:46,x2:126,y:149};
+const T1={t:'tool',j:'ha'},T2={t:'tool',j:'ha2',z:1,on:'db,kb'};
+const BAR={t:'bar',x1:55,x2:165,y:28};
+const seat=(x1,x2,y)=>({t:'bench',x1,x2,y});
+const back=(o=9)=>({t:'seg',a:'hip',b:'sh',off:o,w:8,ext:10});
+const WALK=[{an:'g',x:100,b:-88,k:68,s:96,k2:112,s2:104,u:108,f:100,u2:72,f2:74},{an:'g',x:100,b:-88,k:90,s:92,k2:96,s2:140,u:90,f:88,u2:90,f2:88},{an:'g',x:100,b:-88,k:112,s:104,k2:68,s2:96,u:72,f:74,u2:108,f2:100},{an:'g',x:100,b:-88,k:96,s:140,k2:90,s2:92,u:90,f:88,u2:90,f2:88}];
+const RUN=[{an:'g',x:100,b:-78,k:42,s:92,k2:130,s2:172,u:130,f:62,u2:52,f2:-34},{an:'g',x:100,b:-78,k:86,s:100,k2:62,s2:150,u:96,f:14,u2:96,f2:14},{an:'g',x:100,b:-78,k:130,s:172,k2:42,s2:92,u:52,f:-34,u2:130,f2:62},{an:'g',x:100,b:-78,k:62,s:150,k2:86,s2:100,u:96,f:14,u2:96,f2:14}];
+const LP={an:'h',x:66,y:150,b:-135,u:55,f:15};
+const PAT={
+ squat:{k:[{...ST,b:-86,u:150,f:-60},{an:'f',ax:100,b:-48,u:150,f:-60,k:12,s:118}],it:[T1]},
+ fsquat:{k:[{...ST,b:-88,u:-15,f:-160},{an:'f',ax:100,b:-70,u:-5,f:-160,k:8,s:122}],it:[T1,T2]},
+ thruster:{k:[{an:'f',ax:100,b:-70,u:-5,f:-160,k:8,s:122},{...ST,u:-88,f:-92}],it:[T1]},
+ hack:{k:[{an:'f',ax:118,b:-106,u:80,f:-20,k:78,s:102},{an:'f',ax:118,b:-118,u:80,f:-20,k:-10,s:122}],it:[back(10),{t:'line',a:[100,186],b:[150,166],w:5}]},
+ legpress:{k:[{...LP,k:-32,s:-30},{...LP,k:-84,s:26}],it:[back(9),{t:'box',x:40,y:152,w:44,h:34},{t:'perp',j:'an',ang:-30,len:36,w:6},{t:'line',a:[96,170],b:[190,116],w:3}]},
+ calflp:{k:[{...LP,k:-32,s:-30,ft:-122},{...LP,k:-32,s:-30,ft:-82}],it:[back(9),{t:'box',x:40,y:152,w:44,h:34},{t:'perp',j:'to',ang:-30,len:36,w:6}]},
+ legext:{k:[{an:'h',x:92,y:142,b:-95,u:100,f:85,k:0,s:92},{an:'h',x:92,y:142,b:-95,u:100,f:85,k:0,s:4}],it:[seat(62,124,149),back(),{t:'pad',j:'an',r:6,z:0}]},
+ legcurl:{k:[{an:'h',x:102,y:140,b:180,hd:184,u:135,f:120,k:0,s:2},{an:'h',x:102,y:140,b:180,hd:184,u:135,f:120,k:0,s:-118}],it:[seat(44,150,147),{t:'pad',j:'an',r:6,z:0}]},
+ seatcurl:{k:[{an:'h',x:92,y:142,b:-100,u:100,f:85,k:0,s:-4},{an:'h',x:92,y:142,b:-100,u:100,f:85,k:0,s:104}],it:[seat(62,124,149),back(),{t:'pad',j:'an',r:6,z:0},{t:'pad',j:'kn',r:5,dy:-10,z:2}]},
+ lunge:{k:[{an:'f',ax:122,b:-88,u:90,f:90,k:70,s:100,k2:115,s2:110},{an:'f',ax:122,b:-88,u:90,f:90,k:0,s:95,k2:93,s2:185}],it:[T1,T2]},
+ bulgarian:{k:[{an:'f',ax:124,b:-85,u:90,f:90,k:72,s:98,k2:128,s2:168,ft2:100},{an:'f',ax:124,b:-80,u:90,f:90,k:4,s:100,k2:98,s2:200,ft2:120}],it:[{t:'bench',x1:22,x2:62,y:150},T1,T2]},
+ stepup:{k:[{an:'f',ax:124,ay:150,b:-78,u:90,f:90,k:18,s:112,k2:118,s2:100},{an:'f',ax:124,ay:150,b:-88,u:90,f:90,k:90,s:90,k2:118,s2:150}],it:[{t:'box',x:106,y:153,w:42,h:33},T1,T2]},
+ hipthrust:{k:[{an:'f',ax:150,b:-155,hd:-140,u:25,f:25,k:-38,s:95},{an:'f',ax:150,b:-182,hd:-174,u:-2,f:-2,k:-3,s:95}],it:[{t:'bench',x1:36,x2:88,y:151},{t:'tool',j:'hip',on:'bb'},{t:'pad',j:'hip',r:6,dy:-8,on:'mc'}]},
+ bridge:{k:[{an:'f',ax:150,b:180,hd:182,u:2,f:2,k:-55,s:95},{an:'f',ax:150,b:152,hd:160,u:-28,f:-28,k:-15,s:95}]},
+ cablekick:{k:[{an:'f2',ax:100,b:-75,u:-12,f:0,k:95,s:95,k2:90,s2:90},{an:'f2',ax:100,b:-75,u:-12,f:0,k:148,s:140,k2:90,s2:90}],it:[{t:'cable',from:[176,180],j:'an'},{t:'line',a:[178,40],b:[178,186],w:6}]},
+ kbswing:{k:[{an:'f',ax:100,b:-28,u:104,f:110,k:58,s:108},{...ST,b:-92,u:-8,f:-8}],it:[T1],d:1700},
+ calf:{k:[{...ST,an:'t',ax:111,ay:G-11,ft:0,u:150,f:-60},{...ST,an:'t',ax:111,ay:G-11,ft:34,u:150,f:-60}],it:[{t:'box',x:104,y:G-8,w:34,h:8},{t:'tool',j:'ha',on:'bb,sm'},{t:'pad',j:'sh',r:6,dy:-8,on:'mc'}],d:1800},
+ calfse:{k:[{an:'t',ax:128,ay:G-11,b:-92,u:65,f:5,k:0,s:90,ft:0},{an:'t',ax:128,ay:G-11,b:-92,u:65,f:5,k:0,s:90,ft:34}],it:[{t:'box',x:120,y:G-8,w:30,h:8},seat(64,104,152),{t:'pad',j:'kn',r:6,dy:-9,z:2}],d:1800},
+ bench:{k:[{...BN,u:-90,f:-90},{...BN,u:60,f:-100}],it:[BENCH,T1,T2]},
+ incline:{k:[{an:'h',x:112,y:146,b:-148,hd:-150,k:12,s:96,u:-90,f:-90},{an:'h',x:112,y:146,b:-148,hd:-150,k:12,s:96,u:62,f:-102}],it:[back(9),seat(94,130,153),T1,T2]},
+ decline:{k:[{an:'h',x:120,y:134,b:166,hd:170,k:-25,s:75,u:-90,f:-90},{an:'h',x:120,y:134,b:166,hd:170,k:-25,s:75,u:62,f:-100}],it:[back(9),{t:'pad',j:'an',r:5,z:0},T1,T2]},
+ fly:{k:[{...BN,u:-86,f:-74},{...BN,u:104,f:-52}],it:[BENCH,T1,T2]},
+ pullover:{k:[{...BN,u:-88,f:-82},{...BN,u:-190,f:-182}],it:[BENCH,T1]},
+ skull:{k:[{...BN,u:-78,f:-82},{...BN,u:-76,f:-222}],it:[BENCH,T1]},
+ cpress:{k:[{an:'h',x:86,y:142,b:-96,u:160,f:-5,k:0,s:92},{an:'h',x:86,y:142,b:-96,u:-2,f:0,k:0,s:92}],it:[seat(60,112,149),back(),{t:'grip',j:'ha'}]},
+ pushup:{k:[{an:'a',ax:72,ay:G-3,b:-155,u:90,f:90,k:25,s:25,ft:55},{an:'a',ax:72,ay:G-3,b:-172,u:24,f:174,k:8,s:8,ft:55}],d:2000},
+ dips:{k:[{an:'a',ax:100,ay:112,b:-82,u:90,f:90,k:100,s:150},{an:'a',ax:100,ay:112,b:-66,u:156,f:1,k:95,s:150}],it:[{t:'bar',x1:66,x2:150,y:114,posts:1}]},
+ benchdips:{k:[{an:'a',ax:78,ay:146,b:-88,u:90,f:90,k:-2,s:62},{an:'a',ax:78,ay:146,b:-84,u:151,f:17,k:-12,s:58}],it:[{t:'bench',x1:36,x2:84,y:150}]},
+ deadlift:{k:[{an:'f',ax:100,b:-33,u:90,f:90,k:28,s:110},{...ST,b:-90}],it:[T1,T2]},
+ rdl:{k:[{...ST},{an:'f',ax:100,b:-12,u:90,f:90,k:78,s:100}],it:[T1,T2]},
+ rackpull:{k:[{an:'f',ax:100,b:-48,u:90,f:90,k:65,s:100},{...ST}],it:[{t:'line',a:[132,186],b:[132,128],w:4},{t:'line',a:[126,140],b:[138,140],w:4},T1]},
+ row:{k:[{an:'f',ax:100,b:-20,u:90,f:90,k:72,s:102},{an:'f',ax:100,b:-20,u:158,f:78,k:72,s:102}],it:[T1,T2]},
+ rowdb:{k:[{an:'f',ax:96,b:-12,u:90,f:90,u2:88,f2:88,k:70,s:102},{an:'f',ax:96,b:-12,u:160,f:80,u2:88,f2:88,k:70,s:102}],it:[{t:'boxj',j:'ha2',w:44},T1]},
+ tbar:{k:[{an:'f',ax:100,b:-28,u:90,f:90,k:70,s:104},{an:'f',ax:100,b:-28,u:155,f:80,k:70,s:104}],it:[{t:'rod',from:[18,183],j:'ha'},T1]},
+ chestrow:{k:[{an:'f',ax:66,b:-40,u:90,f:90,k:114,s:98},{an:'f',ax:66,b:-40,u:162,f:72,k:114,s:98}],it:[{t:'seg',a:'hip',b:'sh',off:-9,w:8,ext:8},{t:'boxj',j:'hip',w:14},T1,T2]},
+ crow:{k:[{an:'h',x:80,y:160,b:-72,u:-2,f:-2,k:-12,s:14},{an:'h',x:80,y:160,b:-100,u:165,f:-5,k:-12,s:14}],it:[{t:'box',x:52,y:166,w:52,h:20},{t:'cable',from:[184,164],j:'ha'},{t:'perp',j:'an',ang:-10,len:22,w:5}]},
+ pullup:{k:[{an:'a',ax:108,ay:28,b:-90,u:-90,f:-90,k:95,s:140},{an:'a',ax:108,ay:28,b:-84,u:62,f:-100,k:85,s:140}],it:[BAR,{t:'pad',j:'kn',r:7,dy:6,on:'mc'}]},
+ latpd:{v:'f',k:[{an:'h',y:139,seat:1,k:80,s:90,u:-62,f:-75},{an:'h',y:139,seat:1,k:80,s:90,u:50,f:-72}],it:[{t:'box',x:72,y:143,w:56,h:43},{t:'line',a:[70,147],b:[130,147],w:6,z:2},{t:'cablec'},{t:'hbar',ext:18}]},
+ straightpd:{k:[{...ST,b:-74,k:85,s:95,u:-52,f:-46},{...ST,b:-74,k:85,s:95,u:82,f:82}],it:[{t:'cable',from:[154,24],j:'ha'},{t:'line',a:[160,10],b:[160,186],w:5}]},
+ ohp:{k:[{...ST,u:72,f:-100},{...ST,u:-88,f:-92}],it:[T1,T2]},
+ pushpress:{k:[{...ST,u:72,f:-100,k:76,s:106},{...ST,u:-88,f:-92}],it:[T1],d:1900},
+ ohpseat:{k:[{an:'h',x:95,y:142,b:-92,u:72,f:-100,k:0,s:92},{an:'h',x:95,y:142,b:-92,u:-88,f:-92,k:0,s:92}],it:[seat(70,118,149),back(),T1,T2,{t:'grip',j:'ha',on:'mc'}]},
+ latraise:{v:'f',k:[{an:'f',k:90,s:90,u:82,f:84},{an:'f',k:90,s:90,u:-2,f:-6}],it:[{t:'tool',j:'ha'},{t:'tool',j:'ha2'},{t:'cable',from:[100,182],j:'ha',on:'cb'},{t:'pad',j:'el',r:5,on:'mc'},{t:'pad',j:'el2',r:5,on:'mc'}]},
+ frontraise:{k:[{...ST,u:86,f:86},{...ST,u:-4,f:-6}],it:[T1,T2]},
+ rearfly:{k:[{an:'f',ax:100,b:-15,u:92,f:92,k:72,s:102},{an:'f',ax:100,b:-15,u:92,f:92,ul:.22,fl:.25,k:72,s:102}],it:[T1,T2]},
+ pecdeck:{v:'f',k:[{an:'h',y:139,seat:1,k:80,s:90,u:0,f:-90},{an:'h',y:139,seat:1,k:80,s:90,u:0,ul:.25,f:-90}],it:[{t:'box',x:72,y:143,w:56,h:43},{t:'pad',j:'ha',r:5},{t:'pad',j:'ha2',r:5}]},
+ rpec:{v:'f',k:[{an:'h',y:139,seat:1,k:80,s:90,u:0,ul:.25,f:0,fl:.25},{an:'h',y:139,seat:1,k:80,s:90,u:0,f:0}],it:[{t:'box',x:72,y:143,w:56,h:43},{t:'grip',j:'ha'},{t:'grip',j:'ha2'}]},
+ cfly:{v:'f',k:[{an:'f',k:88,s:92,u:-25,f:-18},{an:'f',k:88,s:92,u:118,f:160}],it:[{t:'line',a:[190,10],b:[190,186],w:5},{t:'line',a:[10,10],b:[10,186],w:5},{t:'cable',from:[186,30],j:'ha'},{t:'cable',from:[14,30],j:'ha2'}]},
+ lowfly:{v:'f',k:[{an:'f',k:88,s:92,u:60,f:50},{an:'f',k:88,s:92,u:-122,f:-160}],it:[{t:'line',a:[190,10],b:[190,186],w:5},{t:'line',a:[10,10],b:[10,186],w:5},{t:'cable',from:[186,176],j:'ha'},{t:'cable',from:[14,176],j:'ha2'}]},
+ facepull:{k:[{...ST,u:-28,f:-24},{...ST,u:-8,ul:.3,f:-78}],it:[{t:'line',a:[184,10],b:[184,186],w:5},{t:'cable',from:[180,58],j:'ha'}]},
+ uprow:{k:[{...ST,u:88,f:88},{...ST,u:-8,ul:.65,f:100}],it:[T1,T2]},
+ shrug:{v:'f',k:[{an:'f',k:90,s:90,u:89,f:89},{an:'f',k:90,s:90,u:89,f:89,se:-8}],it:[{t:'hbar',on:'bb',pl:1},{t:'tool',j:'ha',on:'db'},{t:'tool',j:'ha2',on:'db'}],d:1800},
+ curl:{k:[{...ST,u:88,f:88},{...ST,u:96,f:-72}],it:[T1,T2,{t:'cable',from:[120,182],j:'ha',on:'cb'}]},
+ bayesian:{k:[{...ST,b:-84,u:118,f:115},{...ST,b:-84,u:118,f:-48}],it:[{t:'line',a:[16,10],b:[16,186],w:5},{t:'cable',from:[20,172],j:'ha'}]},
+ preacher:{k:[{an:'h',x:80,y:142,b:-76,u:42,f:45,k:0,s:92},{an:'h',x:80,y:142,b:-76,u:42,f:-75,k:0,s:92}],it:[seat(54,104,149),{t:'seg',a:'sh',b:'el',off:-8,w:7,ext:8},{t:'line',a:[100,150],b:[104,120],w:5},T1]},
+ inclcurl:{k:[{an:'h',x:112,y:146,b:-125,hd:-125,k:12,s:96,u:92,f:92},{an:'h',x:112,y:146,b:-125,hd:-125,k:12,s:96,u:98,f:-60}],it:[back(9),seat(94,130,153),T1,T2]},
+ conc:{k:[{an:'h',x:88,y:150,b:-50,u:84,f:86,k:-5,s:95},{an:'h',x:88,y:150,b:-50,u:84,f:-48,k:-5,s:95}],it:[{t:'box',x:58,y:157,w:48,h:29},T1]},
+ pushdown:{k:[{...ST,b:-82,u:96,f:-38},{...ST,b:-82,u:96,f:92}],it:[{t:'line',a:[136,10],b:[136,186],w:5},{t:'cable',from:[130,22],j:'ha'}]},
+ ohext:{k:[{...ST,u:-96,f:-94},{...ST,u:-96,f:-245}],it:[T1,{t:'cable',from:[36,180],j:'ha',on:'cb'}]},
+ kickback:{k:[{an:'f',ax:100,b:-22,u:168,f:95,k:70,s:102,u2:85,f2:85},{an:'f',ax:100,b:-22,u:168,f:172,k:70,s:102,u2:85,f2:85}],it:[{t:'boxj',j:'ha2',w:40},T1]},
+ wrist:{k:[{an:'h',x:85,y:150,b:-55,u:72,f:4,w:45,k:-5,s:95},{an:'h',x:85,y:150,b:-55,u:72,f:4,w:-40,k:-5,s:95}],it:[{t:'box',x:56,y:157,w:48,h:29},{t:'tool',j:'fi'}],d:1400},
+ walk:{k:WALK,d:1500},
+ farmer:{k:WALK.map(k=>({...k,u:90,f:90,u2:90,f2:90})),it:[T1,{t:'tool',j:'ha2',z:1}],d:1500},
+ run:{k:RUN,d:900},
+ treadmill:{k:RUN,it:[{t:'belt'},{t:'line',a:[170,186],b:[164,92],w:5},{t:'line',a:[164,96],b:[146,96],w:4}],d:900},
+ hang:{k:[{an:'a',ax:105,ay:28,b:-90,u:-90,f:-90,k:92,s:92},{an:'a',ax:105,ay:28,b:-87,u:-90,f:-90,k:95,s:96}],it:[BAR],d:3200},
+ hlr:{k:[{an:'a',ax:105,ay:28,b:-92,u:-90,f:-90,k:92,s:92},{an:'a',ax:105,ay:28,b:-100,u:-90,f:-90,k:-8,s:-4}],it:[BAR]},
+ crunch:{k:[{an:'h',x:114,y:G-9,b:180,hd:182,u:-40,f:205,k:-50,s:70},{an:'h',x:114,y:G-9,b:212,hd:222,u:-10,f:232,k:-50,s:70}],it:[{t:'mat'}]},
+ leglower:{k:[{an:'h',x:100,y:G-9,b:180,u:5,f:5,k:-2,s:-2},{an:'h',x:100,y:G-9,b:180,u:5,f:5,k:-86,s:-86}],it:[{t:'mat'}]},
+ ccrunch:{k:[{an:'h',x:96,y:G-34,b:-80,hd:-72,u:-118,f:100,k:90,s:180},{an:'h',x:96,y:G-34,b:-18,hd:8,u:-40,f:172,k:90,s:180}],it:[{t:'cable',from:[108,18],j:'ha'}]},
+ abwheel:{k:[{an:'k',ax:80,b:-32,u:85,f:85,k:95,s:180},{an:'k',ax:80,b:-8,u:18,f:20,k:158,s:180}],it:[{t:'wheel',j:'ha',r:8}],d:2800},
+ plank:{k:[{an:'a',ax:62,ay:G-5,b:-168,u:90,f:180,k:12,s:12,ft:62},{an:'a',ax:62,ay:G-5,b:-166,u:90,f:180,k:12,s:12,ft:62}],it:[{t:'mat'}],d:3000},
+ russian:{k:[{an:'h',x:100,y:G-9,b:-125,hd:-115,u:15,f:-10,k:-42,s:38},{an:'h',x:100,y:G-9,b:-122,hd:-112,u:55,ul:.55,f:40,k:-42,s:38}],it:[T1,{t:'mat'}],d:1600},
+ backext:{k:[{an:'h',x:112,y:116,b:86,hd:92,u:255,f:236,k:136,s:136},{an:'h',x:112,y:116,b:-40,hd:-40,u:130,f:110,k:136,s:136}],it:[{t:'pad',j:'hip',r:7,dx:5,dy:6,z:2},{t:'perp',j:'an',ang:136,len:18,w:5},{t:'line',a:[96,186],b:[120,126],w:5}]},
+ nordic:{k:[{an:'k',ax:78,b:-90,u:70,f:-40,k:90,s:180},{an:'k',ax:78,b:-48,u:30,f:-10,k:132,s:180}],it:[{t:'pad',j:'an',r:5,dy:-7,z:2},{t:'mat'}],d:3200},
+ hipabd:{v:'f',k:[{an:'h',y:139,seat:1,k:84,s:90,u:70,f:85},{an:'h',y:139,seat:1,k:25,s:90,u:70,f:85}],it:[{t:'box',x:70,y:143,w:60,h:43},{t:'pad',j:'kn',r:5,dx:7,z:2},{t:'pad',j:'kn2',r:5,dx:-7,z:2}]},
+ hipadd:{v:'f',k:[{an:'h',y:139,seat:1,k:25,s:90,u:70,f:85},{an:'h',y:139,seat:1,k:84,s:90,u:70,f:85}],it:[{t:'box',x:70,y:143,w:60,h:43},{t:'pad',j:'kn',r:5,dx:-6,z:2},{t:'pad',j:'kn2',r:5,dx:6,z:2}]},
+ jjack:{v:'f',k:[{an:'f',k:90,s:90,u:84,f:86},{an:'f',k:72,s:74,u:-62,f:-72,hop:4}],d:1000},
+ jrope:{v:'f',k:[{an:'f',k:84,s:96,u:72,f:20},{an:'f',k:88,s:92,u:72,f:20,hop:9}],it:[{t:'jrope'}],d:640},
+ bike:{base:{an:'h',x:92,y:112,b:-48,u:50,f:5},fn:t=>{const a=t*2*Math.PI,c=[118,160],r=13;return{F:[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)],F2:[c[0]-r*Math.cos(a),c[1]-r*Math.sin(a)]}},it:[{t:'bike'}],d:1300},
+ rower:{base:{an:'h',y:160},fn:t=>{const e=(1-Math.cos(2*Math.PI*t))/2,e2=Math.max(0,e*2-1);return{x:128-38*e,b:-62-46*e,u:6+150*e2,f:6-14*e2,F:[150,170],F2:[150,170]}},it:[{t:'rower'}],d:2400},
+ ellip:{base:{an:'h',x:100,y:113,b:-86},fn:t=>{const a=t*2*Math.PI;return{F:[108+18*Math.cos(a),168+6*Math.sin(a)],F2:[108-18*Math.cos(a),168-6*Math.sin(a)],u:55+22*Math.cos(a),f:-10+15*Math.cos(a),u2:55-22*Math.cos(a),f2:-10-15*Math.cos(a)}},it:[{t:'line',a:[150,186],b:[150,60],w:5}],d:1500},
+ stair:{base:{an:'h',x:100,b:-84,u:58,f:-5},fn:t=>{const a=t*2*Math.PI;return{y:116+2*Math.cos(2*a),F:[112,170-9*(1+Math.sin(a))],F2:[106,170-9*(1-Math.sin(a))]}},it:[{t:'line',a:[146,186],b:[146,80],w:5},{t:'line',a:[146,84],b:[130,84],w:4}],d:1400},
+ swim:{base:{an:'h',x:80,y:122,b:0,hd:-12},fn:t=>{const u=t*360,w=Math.sin(t*4*Math.PI)*9;return{u,f:u,u2:u+180,f2:u+180,k:180+w,s:180+w,k2:180-w,s2:180-w}},it:[{t:'water'}],d:2000},
+ burpee:{k:[{an:'g',x:100,b:-90,u:-92,f:-90,k:90,s:90},{an:'g',x:100,b:-28,u:86,f:88,k:12,s:118},{an:'g',x:100,b:-14,u:88,f:88,k:166,s:166,ft:120},{an:'g',x:100,b:-28,u:86,f:88,k:12,s:118}],d:2600},
+ clean:{k:[{an:'f',ax:100,b:-33,u:90,f:90,k:28,s:110},{...ST,b:-94,u:-12,ul:.7,f:100},{...ST,k:80,s:104,b:-84,u:-5,f:-160}],it:[T1],d:2400},
+ invrow:{k:[{an:'a',ax:128,ay:96,b:-26,u:-84,f:-84,k:154,s:154},{an:'a',ax:128,ay:96,b:-26,u:-156,f:-1,k:154,s:154}],it:[{t:'bar',x1:88,x2:176,y:97,posts:1}]},
+ stand:{k:[{...ST},{...ST,b:-88}],d:3000}
+};
+/* exercise → [pattern, patch, extra items] */
+const EXP={bench_bb:['bench'],incline_bb:['incline'],decline_bb:['decline'],bench_db:['bench'],incline_db:['incline'],fly_db:['fly'],cable_fly:['cfly'],low_cable_fly:['lowfly'],pec_deck:['pecdeck'],chest_press_mc:['cpress'],smith_bench:['bench',0,[{t:'rails',j:'ha'}]],smith_incline:['incline',0,[{t:'rails',j:'ha'}]],pushup:['pushup'],dips_chest:['dips'],
+ deadlift:['deadlift'],pullup:['pullup'],chinup:['pullup'],assist_pullup:['pullup'],lat_pd:['latpd'],lat_pd_cg:['latpd',{u:-75,f:-82}],row_bb:['row'],pendlay:['row'],row_db:['rowdb'],row_cable:['crow'],tbar:['tbar'],row_mc:['crow'],chest_row:['chestrow'],straight_pd:['straightpd'],pullover_db:['pullover'],rack_pull:['rackpull'],inv_row:['invrow'],back_ext:['backext'],good_morning:['rdl',{u:150,f:-60}],
+ ohp:['ohp'],ohp_db:['ohp'],arnold:['ohpseat'],shp_mc:['ohpseat'],push_press:['pushpress'],lat_raise:['latraise'],lat_raise_cb:['latraise'],lat_raise_mc:['latraise'],front_raise:['frontraise'],rear_fly:['rearfly'],rear_pec:['rpec'],face_pull:['facepull'],upright_row:['uprow'],shrug_bb:['shrug'],shrug_db:['shrug'],
+ curl_bb:['curl'],curl_db:['curl'],ez_curl:['curl'],hammer:['curl'],preacher:['preacher'],curl_cb:['curl'],incline_curl:['inclcurl'],conc_curl:['conc'],bayesian:['bayesian'],pushdown:['pushdown'],rope_pd:['pushdown'],skull:['skull'],oh_ext_db:['ohext'],oh_ext_cb:['ohext'],cgbp:['bench'],dips_tri:['dips',{b:-86}],kickback:['kickback'],bench_dips:['benchdips'],
+ wrist_curl:['wrist'],rev_curl:['curl'],farmer:['farmer'],dead_hang:['hang'],crunch:['crunch'],cable_crunch:['ccrunch'],hlr:['hlr'],leg_raise:['leglower'],ab_wheel:['abwheel'],plank:['plank'],side_plank:['plank',{u2:-90,f2:-90}],russian:['russian'],decl_crunch:['crunch'],
+ squat:['squat'],front_squat:['fsquat'],smith_squat:['squat',0,[{t:'rails',j:'ha'}]],hack:['hack'],leg_press:['legpress'],leg_ext:['legext'],goblet:['fsquat',{u:55,f:-70}],bulgarian:['bulgarian'],lunge:['lunge'],walk_lunge:['lunge'],step_up:['stepup'],air_squat:['fsquat',{u:-5,f:-5}],
+ rdl:['rdl'],rdl_db:['rdl'],sldl:['rdl'],sumo_dl:['deadlift'],leg_curl:['legcurl'],seated_curl:['seatcurl'],nordic:['nordic'],hip_thrust:['hipthrust'],hip_thrust_mc:['hipthrust'],glute_bridge:['bridge'],cable_kick:['cablekick'],hip_abd:['hipabd'],hip_add:['hipadd'],kb_swing:['kbswing'],
+ calf_st:['calf'],calf_se:['calfse'],calf_lp:['calflp'],calf_sm:['calf',0,[{t:'rails',j:'ha'}]],clean:['clean'],thruster:['thruster'],burpee:['burpee'],run:['run'],treadmill:['treadmill'],walk:['walk'],bike:['bike'],rower:['rower'],ellip:['ellip'],stair:['stair'],rope:['jrope'],swim:['swim'],
+ seated_db_press:['ohpseat'],smith_ohp:['ohpseat',0,[{t:'rails',j:'ha'}]],incline_fly:['incline',{u:104,f:-52}],diamond_pu:['pushup'],decline_pu:['pushup'],rev_lunge:['lunge'],sumo_squat:['fsquat',{u:90,f:90}],single_row_cb:['crow'],trap_bar:['deadlift'],machine_preacher:['preacher'],jumping_jack:['jjack'],cable_lat_pd:['straightpd']};
+const MDEF={gogus:'bench',sirt:'row',omuz:'ohp',biceps:'curl',triceps:'pushdown',onkol:'wrist',karin:'crunch',quad:'squat',hams:'rdl',kalca:'hipthrust',baldir:'calf',trapez:'shrug',bel:'backext',kardiyo:'run',tum:'burpee'};
+function patOf(id){const m=EXP[id];if(m)return{P:PAT[m[0]],pn:m[0],patch:m[1]||null,extra:m[2]||[]};const e=exOf(id);const pn=MDEF[e.m]||'stand';return{P:PAT[pn],pn,patch:null,extra:[]}}
+function poseAt(P,t,patch){let p;if(P.fn)p={...P.base,...P.fn(t)};else{const K=P.k,n=K.length,x=t*n,i=Math.floor(x)%n,l=x-Math.floor(x),e=(1-Math.cos(Math.PI*l))/2;p=lerpPose({...K[i],...(patch||{})},{...K[(i+1)%n],...(patch||{})},e)}return p}
+const f1=n=>n.toFixed(1);
+const ln=(a,b,w,c,ex='')=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+const ci=(p,r,fill,ex='')=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"${ex}/>`;
+const FIG='var(--fig)',FAR='var(--figfar)',EQ_='var(--eq)',EQD='var(--eqd)';
+function plate(p,r){return ci(p,r,'var(--plate)')+ci(p,r*.42,'none',` stroke="#fff" stroke-opacity=".35" stroke-width="1.5"`)+ci(p,2.4,EQD)}
+function toolSVG(e,p,v){if(!p)return'';
+ if(e==='bb'||e==='sm'||e==='ot')return v==='f'?'':plate(p,e==='ot'?14:16);
+ if(e==='ez')return v==='f'?'':plate(p,12);
+ if(e==='db')return v==='f'?`<rect x="${f1(p[0]-10)}" y="${f1(p[1]-2.5)}" width="20" height="5" rx="2" fill="${EQD}"/><rect x="${f1(p[0]-12)}" y="${f1(p[1]-6)}" width="6" height="12" rx="2" fill="var(--fig)"/><rect x="${f1(p[0]+6)}" y="${f1(p[1]-6)}" width="6" height="12" rx="2" fill="var(--fig)"/>`:ci(p,7,'var(--fig)')+ci(p,3,EQD);
+ if(e==='kb')return`<path d="M${f1(p[0]-5)} ${f1(p[1]+3)}Q${f1(p[0])} ${f1(p[1]-6)} ${f1(p[0]+5)} ${f1(p[1]+3)}" stroke="${EQD}" stroke-width="2.5" fill="none"/>`+ci([p[0],p[1]+11],9,'var(--fig)');
+ return''}
+function itemSVG(it,J,e,t){const j=it.j&&J[it.j];switch(it.t){
+ case'tool':return toolSVG(e,j,J.v);
+ case'cable':return ln(it.from,j,1.6,EQD)+ci(it.from,4.5,'none',` stroke="${EQD}" stroke-width="2"`)+ci(j,2.5,EQD);
+ case'cablec':{const m=[(J.ha[0]+J.ha2[0])/2,(J.ha[1]+J.ha2[1])/2];return ln([100,0],m,1.6,EQD)}
+ case'bench':return`<rect x="${it.x1}" y="${it.y}" width="${it.x2-it.x1}" height="7" rx="3" fill="${EQ_}"/>`+ln([it.x1+8,it.y+7],[it.x1+8,G],4,EQ_)+ln([it.x2-8,it.y+7],[it.x2-8,G],4,EQ_);
+ case'box':return`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="4" fill="${EQ_}"/>`;
+ case'boxj':return`<rect x="${f1(j[0]-it.w/2)}" y="${f1(j[1]+4)}" width="${it.w}" height="${f1(Math.max(4,G-j[1]-4))}" rx="4" fill="${EQ_}"/>`;
+ case'seg':{const a=J[it.a],b=J[it.b];const th=Math.atan2(b[1]-a[1],b[0]-a[0])/RD;const o=mv([0,0],th-90,it.off),x=mv([0,0],th,it.ext||0);return ln([a[0]+o[0]-x[0],a[1]+o[1]-x[1]],[b[0]+o[0]+x[0],b[1]+o[1]+x[1]],it.w||7,EQ_)}
+ case'pad':return ci([j[0]+(it.dx||0),j[1]+(it.dy||0)],it.r||6,EQ_);
+ case'grip':return`<rect x="${f1(j[0]-3)}" y="${f1(j[1]-8)}" width="6" height="16" rx="3" fill="${EQD}"/>`;
+ case'line':return ln(it.a,it.b,it.w||4,EQ_);
+ case'bar':return ln([it.x1,it.y],[it.x2,it.y],4,EQD)+(it.posts?ln([it.x1+6,it.y],[it.x1+6,G],4,EQ_)+ln([it.x2-6,it.y],[it.x2-6,G],4,EQ_):ln([it.x1,it.y],[it.x1,4],4,EQ_)+ln([it.x2,it.y],[it.x2,4],4,EQ_));
+ case'rails':return ln([j[0]-20,14],[j[0]-20,G],3,EQ_)+ln([j[0]+20,14],[j[0]+20,G],3,EQ_);
+ case'perp':{const a=mv(j,it.ang-90,it.len/2),b=mv(j,it.ang+90,it.len/2);return ln(a,b,it.w||5,EQ_)}
+ case'rod':return ln(it.from,j,5,EQD);
+ case'wheel':return ci(j,it.r||8,'none',` stroke="${EQD}" stroke-width="3"`);
+ case'hbar':{if(!J.ha2)return'';const x=it.ext||30,a=[Math.min(J.ha[0],J.ha2[0])-x,J.ha[1]],b=[Math.max(J.ha[0],J.ha2[0])+x,J.ha2[1]];return ln(a,b,3.5,EQD)+(it.pl?`<rect x="${f1(a[0]-2)}" y="${f1(a[1]-16)}" width="7" height="32" rx="2" fill="var(--plate)"/><rect x="${f1(b[0]-5)}" y="${f1(b[1]-16)}" width="7" height="32" rx="2" fill="var(--plate)"/>`:'')}
+ case'mat':return`<rect x="18" y="${G-2}" width="164" height="4" rx="2" fill="${EQ_}"/>`;
+ case'belt':return`<rect x="30" y="${G-3}" width="146" height="8" rx="4" fill="${EQ_}"/>`;
+ case'jrope':{const y=90-163*Math.cos(2*Math.PI*t);return`<path d="M${f1(J.ha2[0])} ${f1(J.ha2[1])}Q100 ${f1(y)} ${f1(J.ha[0])} ${f1(J.ha[1])}" fill="none" stroke="${EQD}" stroke-width="2"/>`}
+ case'water':{let d='M0 112';for(let x=0;x<=200;x+=10)d+=`L${x} ${f1(112+2.5*Math.sin(x/12+t*12.6))}`;return`<path d="${d}L200 200L0 200Z" fill="var(--blue)" opacity=".13"/><path d="${d.replace('M0 112','M0 112')}" fill="none" stroke="var(--blue)" stroke-opacity=".5" stroke-width="2"/>`}
+ case'bike':return ci([60,168],18,'none',` stroke="${EQD}" stroke-width="3"`)+ci([160,168],18,'none',` stroke="${EQD}" stroke-width="3"`)+ln([92,118],[118,160],4,EQ_)+ln([94,116],[150,104],4,EQ_)+ln([150,104],[118,160],4,EQ_)+ln([150,104],[160,168],4,EQ_)+ln([118,160],[60,168],4,EQ_)+ln([92,118],[60,168],4,EQ_)+ln([150,104],[156,100],5,EQD)+`<rect x="82" y="111" width="20" height="6" rx="3" fill="${EQD}"/>`+ci([118,160],13,'none',` stroke="${EQ_}" stroke-width="2"`);
+ case'rower':return ln([30,172],[178,172],4,EQ_)+ci([178,150],14,'none',` stroke="${EQD}" stroke-width="3"`)+ln([178,150],J.ha,1.6,EQD)+`<rect x="${f1(J.hip[0]-11)}" y="${f1(J.hip[1]+4)}" width="22" height="6" rx="3" fill="${EQD}"/>`+ln([146,160],[158,176],5,EQ_);
+ default:return''}}
+function figSVG(J,layer){if(J.v==='f'){return layer!=='body'?'':ln(J.hipR,J.kn,11,FIG)+ln(J.kn,J.an,9,FIG)+ln(J.an,J.to,6,FIG)+ln(J.hipL,J.kn2,11,FIG)+ln(J.kn2,J.an2,9,FIG)+ln(J.an2,J.to2,6,FIG)+
+  `<polygon points="${f1(J.shL[0])},${f1(J.shL[1])} ${f1(J.shR[0])},${f1(J.shR[1])} ${f1(J.hipR[0]+3)},${f1(J.hipR[1]+2)} ${f1(J.hipL[0]-3)},${f1(J.hipL[1]+2)}" fill="${FIG}" stroke="${FIG}" stroke-width="8" stroke-linejoin="round"/>`+ln(J.nk,J.hd,7,FIG)+ci(J.hd,10,FIG)+
+  ln(J.shR,J.el,8,FIG)+ln(J.el,J.ha,7,FIG)+ln(J.shL,J.el2,8,FIG)+ln(J.el2,J.ha2,7,FIG)}
+ if(layer==='far')return ln(J.hip,J.kn2,10,FAR)+ln(J.kn2,J.an2,8,FAR)+ln(J.an2,J.to2,5,FAR)+ln(J.sh,J.el2,7,FAR)+ln(J.el2,J.ha2,6,FAR);
+ if(layer==='body')return ln(J.hip,J.sh,14,FIG)+ln(J.sh,J.hd,6,FIG)+ci(J.hd,9,FIG)+ln(J.hip,J.kn,11,FIG)+ln(J.kn,J.an,9,FIG)+ln(J.an,J.to,6,FIG);
+ return ln(J.sh,J.el,8,FIG)+ln(J.el,J.ha,7,FIG)+(J.fi?ln(J.ha,J.fi,5,FIG):'')}
+function animInner(id,t){const{P,patch,extra}=patOf(id);const e=exOf(id).e;const p=poseAt(P,t,patch);const J=P.v==='f'?solveF(p):solveS(p);
+ const its=[...(P.it||[]),...extra].filter(it=>!it.on||it.on.split(',').includes(e));
+ const L=z=>its.filter(it=>(it.z??(it.t==='tool'?2:0))===z).map(it=>itemSVG(it,J,e,t)).join('');
+ return ln([6,G+.5],[194,G+.5],2,'var(--line)')+L(0)+figSVG(J,'far')+L(1)+figSVG(J,'body')+figSVG(J,'arm')+L(2)}
+const THC={};
+function thumbSVG(id){if(!THC[id])THC[id]=`<svg viewBox="8 10 184 184" aria-hidden="true">${animInner(id,PAT[patOf(id).pn]?.fn?.15:.5)}</svg>`;return THC[id]}
+/* instructions */
+const INS={
+ squat:['Barı omuzlarının arkasına, trapezin üstüne yerleştir; ayaklar omuz genişliğinde, parmak uçları hafif dışa.','Nefes al, karnını sık; kalçayı geri ve aşağı göndererek dizlerini parmak uçları yönünde bük.','Uyluk en az yere paralel olana kadar in, ardından ayağın tamamıyla yere basarak kalk.',['Dizler içe kaçmasın, ayak yönünü izlesin.','Bar yol boyunca orta ayağın üstünde kalsın.']],
+ fsquat:['Ağırlığı göğsünün önünde tut, dirsekler yukarı ve ileri baksın.','Gövdeyi dik tutarak kalçayı dizlerin arasına doğru indir.','Topuklardan iterek, göğsü dik tutup ayağa kalk.',['Dirsekler düşerse gövde öne devrilir.','Topuklar yerden kalkmasın.']],
+ thruster:['Barı ön omuzlarda tutarak ön squat pozisyonuna in.','Bacaklarla patlayıcı şekilde kalkarken barı başının üstüne it.','Barı kontrollü şekilde omuzlara indirip bir sonraki squat’a geç.',['Hareket tek akış hâlinde olsun.','Kolları bacak gücü bitmeden itme.']],
+ hack:['Sırtını pede, omuzlarını yastıklara yasla; ayaklar platformda omuz genişliğinde.','Kilitleri aç, dizleri bükerek kontrollü in.','Uyluklar paralel veya altına inince ayak ortasından iterek kalk.',['Belini pedden ayırma.','Üstte dizleri kilitleme.']],
+ legpress:['Sırtını ve kalçanı koltuğa tam yasla, ayakları platformda omuz genişliğinde konumlandır.','Kilitleri aç, dizleri göğsüne doğru bükerek platformu indir.','Kalçan koltuktan kalkmadan önce dur, ayak ortasıyla geri it.',['Üstte dizleri tam kilitleme.','Bel koltuktan ayrılıyorsa hareket çok derin.']],
+ calflp:['Leg press’te bacaklar düzken ayak uçlarını platformun alt kenarına koy.','Topukları aşağı bırakıp baldırı esnet.','Ayak uçlarıyla iterek topukları olabildiğince yukarı kaldır, bir an tut.',['Dizleri bükmeden çalış.','Hareketi sektirme, tam açıklıkta yap.']],
+ legext:['Dizlerin makinenin dönme noktasıyla hizalı olacak şekilde otur, ped ayak bileğinin önünde.','Uyluk kasını sıkarak bacaklarını tamamen uzat.','Üstte bir an tut, ağırlığı kontrollü indir.',['Kalçanı koltuktan kaldırma.','Ağırlığı sallayarak kaldırma.']],
+ legcurl:['Yüzüstü uzan, ped aşil tendonunun hemen üstünde, dizler bankın kenarında.','Topuklarını kalçana doğru çek.','Kontrollü şekilde bacaklarını uzatarak indir.',['Kalça banktan kalkmasın.','İnişi en az 2 saniyede yap.']],
+ seatcurl:['Oturup dizlerini dönme noktasıyla hizala, uyluk pedini sabitle.','Bacak pedini aşağı ve geriye doğru çek.','Kontrollü şekilde başlangıca dön.',['Gövdeyi geriye atmadan çek.','Tam açıklıkta çalış.']],
+ lunge:['Dik dur, ağırlıkları yanlarda tut.','Bir adım öne at ve iki dizini de yaklaşık 90 dereceye bükerek in.','Ön ayağın topuğundan iterek başlangıca dön, bacak değiştir.',['Ön diz içe kaçmasın.','Gövde dik kalsın.']],
+ bulgarian:['Arka ayağının üstünü banka koy, ön ayak bankın yaklaşık bir adım önünde.','Arka dizi yere doğru indirerek ön bacakta çök.','Ön topuktan iterek kalk; tüm tekrarları bitirince taraf değiştir.',['Ağırlık ön bacakta kalsın.','Ön diz ayak yönünü izlesin.']],
+ stepup:['Bir ayağını kutunun üstüne tam bas.','Üstteki bacakla iterek kutunun üstüne çık, arka bacakla itme.','Kontrollü şekilde aynı ayakla aşağı in.',['Kutu yüksekliği diz 90°’yi geçmesin.','Gövde hafif öne eğik olabilir.']],
+ hipthrust:['Kürek kemiklerini bankın kenarına yasla, barı kalça kemiğinin üstüne koy.','Ayakları omuz genişliğinde yere bas, çeneyi göğse yakın tut.','Kalçayı sıkarak gövde yere paralel olana dek it, üstte bir an tut, kontrollü in.',['Üstte belini aşırı bükme, kalçayı sık.','Tepede inciklerin dik olsun.']],
+ bridge:['Sırtüstü yat, dizleri bük, ayakları kalçana yakın yere bas.','Topuklardan iterek kalçanı yukarı kaldır.','Üstte kalçanı sık, kontrollü in.',['Bel değil kalça çalışsın.','Kaburgalar aşağıda kalsın.']],
+ cablekick:['Ayak bileği bandını alçak makaraya tak, makineye tutun.','Bacağını düz şekilde geriye ve hafif yukarı it.','Kontrollü olarak başlangıca dön.',['Beli bükmeden kalçayla it.','Destek bacağı hafif bükük olsun.']],
+ kbswing:['Kettlebell’i iki elle tut, kalçadan menteşe yap.','Kalçayı patlayıcı şekilde ileri iterek kettlebell’i göğüs hizasına savur.','Kettlebell düşerken kalçayı geri gönder ve hareketi tekrarla.',['Bu bir squat değil, kalça menteşesi.','Kollar sadece kanca, gücü kalça verir.']],
+ calf:['Ayak uçlarını basamağın kenarına koy, topuklar boşta.','Topuklarını aşağı bırakıp baldırını esnet.','Parmak uçlarında yükselip tepede bir an tut.',['Dizleri kilitleme ama bükme de.','Sektirme, tam açıklıkta çalış.']],
+ calfse:['Otur, dizlerini pedin altına yerleştir, ayak uçları platformda.','Topuklarını aşağı indir.','Parmak uçlarında yükselip sık, kontrollü in.',['Bu versiyon soleus kasını hedefler.','Yavaş inişler etkiyi artırır.']],
+ bench:['Banka uzan; gözlerin barın altında, ayaklar yere sağlam basmış.','Kürek kemiklerini sıkıp geriye topla, barı omuz genişliğinden biraz geniş tut.','Barı kontrollü şekilde göğsün alt kısmına indir ve yukarı it.',['Dirsekler gövdeye 45–70° açıyla dursun.','Kalça banktan kalkmasın.']],
+ incline:['Bankı 30–45 dereceye ayarla, sırtını tam yasla.','Ağırlığı üst göğüs hizasına kontrollü indir.','Omuzların üstüne doğru it.',['Açı çok dik olursa omuz devreye girer.','Kürek kemikleri toplu kalsın.']],
+ decline:['Bankın ayak pedlerine bacaklarını kilitle ve uzan.','Barı alt göğse indir.','Yukarı iterek kolları uzat.',['Başı aşağıda uzun süre tutma.','Barı kontrollü al ve bırak.']],
+ fly:['Banka uzan, dambılları göğsün üstünde, dirsekler hafif bükük tut.','Kolları yana açarak göğsünde gerilme hissedene kadar indir.','Kucaklar gibi kolları göğsün üstünde birleştir.',['Dirsek açısı hareket boyunca sabit kalsın.','Ağırlığı aşırı aşağı indirme.']],
+ pullover:['Banka uzan, dambılı iki elle göğsün üstünde tut.','Kolları hafif bükük tutarak dambılı başının arkasına indir.','Göğüs ve sırtınla çekerek başlangıca dön.',['Belini aşırı bükme.','Kontrollü, geniş bir yay çiz.']],
+ skull:['Banka uzan, barı omuzlarının üstünde kollar düz tut.','Sadece dirsekten bükerek barı alnına doğru indir.','Triceps’i sıkarak kolları tekrar uzat.',['Üst kollar sabit kalsın.','Dirsekler dışa açılmasın.']],
+ cpress:['Koltuğu, tutacaklar göğüs ortasına gelecek şekilde ayarla.','Sırtını pede yaslayıp tutacakları ileri it.','Kontrollü şekilde göğsüne geri getir.',['Omuzları kulaklardan uzak tut.','Kolları tam kilitleme.']],
+ pushup:['Ellerini omuz genişliğinde yere koy, vücudun baştan topuğa düz bir çizgi olsun.','Göğsün yere yaklaşana kadar dirseklerini bük.','Avuçlarla yeri iterek başlangıca dön.',['Kalça düşmesin veya yükselmesin.','Dirsekler gövdeye 45° açıyla dursun.']],
+ dips:['Paralel barlarda kolların düz şekilde kendini taşı.','Dirseklerini bükerek omuzların dirsek hizasına inene kadar alçal.','Avuçlarla iterek yukarı çık.',['Göğüs için öne eğil, triceps için dik dur.','Omuz ağrısı varsa çok derine inme.']],
+ benchdips:['Ellerini arkandaki bankın kenarına koy, bacakları öne uzat.','Dirsekleri geriye doğru bükerek kalçanı aşağı indir.','Ellerle iterek yukarı çık.',['Sırtın banka yakın kalsın.','Omuzlar öne yuvarlanmasın.']],
+ deadlift:['Bar orta ayağın üstünde; kalçadan eğilip barı omuz genişliğinde kavra.','Göğsü kaldır, sırtı düzle, barı bacaklarına yakın tutarak yerden kopar.','Kalça ve dizleri birlikte açarak dik dur, aynı yoldan geri indir.',['Bar bacaklara sürtünürcesine yakın kalsın.','Sırt yuvarlanmasın, karnı sık.']],
+ rdl:['Ağırlığı uyluklarının önünde tut, dizler hafif bükük.','Kalçanı geri iterek gövdeni öne eğ; ağırlık bacaklarına yakın aşağı insin.','Arka bacakta gerilme hissedince kalçayı ileri iterek dik dur.',['Hareket kalçadan, dizler sabit.','Sırt düz kalsın.']],
+ rackpull:['Barı diz hizasına ayarlanmış güvenlik pimlerine koy.','Deadlift gibi kavra, sırtını düzle.','Kalçayı ileri iterek dik dur, kontrollü indir.',['Üst sırt ve kilitlemeye odaklan.','Omuzları geri topla.']],
+ row:['Kalçadan öne eğil, gövde yere neredeyse paralel, sırt düz.','Ağırlığı göbeğine doğru çek, dirsekler gövdeye yakın.','Kürek kemiklerini sıkıp kontrollü indir.',['Gövdeyi sallayarak çekme.','Boyun nötr kalsın.']],
+ rowdb:['Bir el ve aynı taraf dizi bankta, sırt düz.','Dambılı kalçana doğru çek, dirsek gövdeye yakın.','Aşağıda kolu tam uzatıp sırtını esnet.',['Gövdeyi döndürme.','Omzu kulağa çekme.']],
+ tbar:['Barın üstünde ayak ayak dur, kalçadan eğil.','Tutacağı göğsüne doğru çek.','Kürek kemiklerini sıkıp kontrollü indir.',['Sırt düz, göğüs açık.','Dizler hafif bükük.']],
+ chestrow:['Göğsünü eğimli bankın pedine yasla.','Dambılları kalçana doğru çek.','Kontrollü indir, kolları tam uzat.',['Göğüs pedden kalkmasın.','Sırt kaslarınla çek.']],
+ crow:['Ayaklarını platforma koy, dizler hafif bükük, sırt dik.','Tutacağı karnına doğru çek, göğsü öne çıkar.','Kolları uzatıp kürek kemiklerini öne bırak.',['Gövdeyi ileri geri sallama.','Omuzlar aşağıda kalsın.']],
+ pullup:['Barı omuz genişliğinden biraz geniş kavra, kollar düz asıl.','Kürek kemiklerini aşağı çekerek çeneni barın üstüne çıkar.','Kontrollü şekilde kollar tam uzayana dek in.',['Sallanmadan, tam açıklıkta çalış.','Destek gerekiyorsa bant veya makine kullan.']],
+ latpd:['Uyluklarını pedin altına sabitle, barı geniş kavra.','Göğsünü kaldırıp barı üst göğsüne doğru çek.','Kolları tam uzatarak kontrollü bırak.',['Gövdeyi geriye atma.','Dirsekleri aşağı ve geri sür.']],
+ straightpd:['Yüksek makaraya düz bar tak, kollar düz kavra.','Kolları bükmeden barı uyluklarına doğru indir.','Kontrollü şekilde başlangıca dön.',['Hareket omuzdan, dirsekler sabit.','Kanat kaslarını hisset.']],
+ ohp:['Ağırlığı omuz hizasında tut, karnı ve kalçayı sık.','Barı başının üstüne dik bir yolla it, başı hafif geriye al.','Kolları kilitleyince kontrollü omuzlara indir.',['Belini geriye bükme.','Bar başın üstünde orta ayak hizasında bitsin.']],
+ pushpress:['Barı omuzlarda tut, dizleri hafif bükerek kısa bir dip yap.','Bacaklarla patlayıcı şekilde iterek barı başının üstüne sür.','Barı kontrollü omuzlara geri al.',['Dip kısa ve dik olsun.','Bacak gücünü kolla tamamla.']],
+ ohpseat:['Bankı dik konuma getir, sırtını yasla.','Ağırlığı omuz hizasından başının üstüne it.','Kontrollü şekilde omuz hizasına indir.',['Sırtını pedden ayırma.','Dirsekler hafif önde olsun.']],
+ latraise:['Dik dur, dambıllar yanlarında, dirsekler hafif bükük.','Kollarını yana doğru omuz hizasına kadar kaldır.','Kontrollü şekilde indir.',['Omuzları kulağa çekme.','Hız değil kontrol önemli, hafif ağırlık yeter.']],
+ frontraise:['Dambılları uyluklarının önünde tut.','Kollarını düz şekilde öne, omuz hizasına kaldır.','Yavaşça indir.',['Gövdeyi sallama.','Omuz hizasını geçme.']],
+ rearfly:['Kalçadan öne eğil, dambıllar aşağıda.','Kollarını yana açarak arka omuzlarınla kaldır.','Kontrollü indir.',['Kürek kemiklerini değil arka omzu hisset.','Dirsekler hafif bükük sabit kalsın.']],
+ pecdeck:['Otur, kollarını pedlere yerleştir, dirsekler omuz hizasında.','Pedleri göğsünün önünde birleştir.','Göğüste gerilme hissedene kadar kontrollü aç.',['Omuzlar geride kalsın.','Hareketi göğüsle yap.']],
+ rpec:['Makineye yüzü dönük otur, tutacakları kavra.','Kollarını yana doğru geriye aç.','Kontrollü şekilde öne getir.',['Arka omuza odaklan.','Ağırlığı savurma.']],
+ cfly:['Makaraları omuz üstüne ayarla, bir adım öne çık.','Dirsekler hafif bükük, kollarını önde aşağıda birleştir.','Göğüste gerilme hissedene kadar kontrollü aç.',['Gövde sabit kalsın.','Elleri birleştirince göğsü sık.']],
+ lowfly:['Makaraları en alta ayarla, tutacakları kavra.','Kollarını aşağıdan yukarı ve içe doğru, göğüs hizasında birleştir.','Kontrollü şekilde aç.',['Üst göğsü hedefler.','Dirsekler hafif bükük.']],
+ facepull:['Halat tutacağı yüz hizasındaki makaraya tak.','Halatı yüzüne doğru çekerken elleri iki yana ayır, dirsekler yüksek.','Kontrollü şekilde kolları uzat.',['Sonda dış rotasyon yap.','Omuz sağlığı için hafif ve kontrollü.']],
+ uprow:['Ağırlığı uyluklarının önünde tut.','Dirsekleri yana ve yukarı kaldırarak ağırlığı göğüs hizasına çek.','Kontrollü indir.',['Dirsekler ellerden yukarıda olsun.','Omuz ağrısı yapıyorsa göğüs altında dur.']],
+ shrug:['Ağırlığı yanlarda veya önünde tut, kollar düz.','Omuzlarını kulaklarına doğru kaldır.','Tepede bir an tut ve yavaşça indir.',['Omuzları döndürme.','Kolları bükme.']],
+ curl:['Dik dur, ağırlığı avuçlar önde tut, dirsekler gövdeye yakın.','Sadece dirsekten bükerek ağırlığı omzuna doğru kaldır.','Kontrollü şekilde kolları tam uzat.',['Gövdeyi sallama.','Dirsekler öne kaymasın.']],
+ bayesian:['Alçak makaraya sırtını dön, kolun gövdenin hafif arkasında.','Dirsekten bükerek tutacağı omzuna doğru çek.','Kontrollü olarak uzat.',['Biceps’in uzun başını esnetir.','Dirsek sabit kalsın.']],
+ preacher:['Koltuğu ayarla, üst kolların pedin üstüne tam yaslansın.','Ağırlığı omzuna doğru kaldır.','Kolu neredeyse tamamen uzatarak indir.',['Altta kolu kilitleyip sektirme.','Omuzları pede bastırma.']],
+ inclcurl:['Eğimli banka uzan, kollar dikey aşağı sarksın.','Dirsekleri sabit tutarak dambılları kaldır.','Yavaşça tam uzat.',['Biceps’i esnemiş konumdan çalıştırır.','Omuzları öne getirme.']],
+ conc:['Otur, dirseğini uyluğunun iç tarafına daya.','Dambılı omzuna doğru kaldır.','Kontrollü indir.',['Üst kol sabit.','Tepede biceps’i sık.']],
+ pushdown:['Yüksek makaraya bar veya halat tak, dirsekler yanlarında.','Sadece dirsekten açarak tutacağı aşağı it.','Kontrollü şekilde göğüs hizasına geri bırak.',['Dirsekler yerinden oynamasın.','Gövdeyle bastırma.']],
+ ohext:['Ağırlığı iki elle başının üstünde tut.','Dirsekleri bükerek ağırlığı başının arkasına indir.','Triceps’i sıkarak kolları uzat.',['Dirsekler öne baksın, dışa açılmasın.','Belini bükme.']],
+ kickback:['Bir el bankta, gövde öne eğik, üst kol gövdeye paralel.','Dirsekten açarak dambılı geriye uzat.','Kontrollü indir.',['Üst kol hareket etmesin.','Uzatınca triceps’i sık.']],
+ wrist:['Ön kollarını uyluklarına koy, bilekler dizden taşsın.','Ağırlığı bilekten aşağı bırak.','Bileği bükerek ağırlığı yukarı kaldır.',['Sadece bilek hareket etsin.','Hafif ağırlık, yüksek tekrar.']],
+ walk:['Dik dur, omuzlar geride.','Doğal adımlarla yürü, kollar karşı bacakla salınsın.','Tempoyu konuşabileceğin seviyede tut.',['Topuktan parmağa bas.','Nabız takibi için düzenli tempo.']],
+ farmer:['Ağır dambılları yanlarda tut, dik dur.','Kısa ve kontrollü adımlarla yürü.','Mesafe veya süre bitince ağırlıkları dikkatle bırak.',['Omuzları geride tut.','Karnı sıkılı tut.']],
+ run:['Gövde hafif öne eğik, omuzlar gevşek.','Ayaklar vücudun altına bassın, adımlar kısa ve sık.','Kolları dirsekten 90° bükük ileri geri salla.',['Topukla sert basma.','Nefesine göre tempo ayarla.']],
+ treadmill:['Bandı yavaş başlat, kenarlara basarak üstüne çık.','Gövde dik, adımlar doğal.','Hızı ve eğimi kademeli artır.',['Tutunmadan koş.','Bitirirken yavaşlayarak soğu.']],
+ hang:['Barı omuz genişliğinde kavra ve asıl.','Omuzları hafif aktif tut, vücudu gevşek bırak.','Süre bitince kontrollü in.',['Kavrama gücü ve omuz esnekliği için.','Sallanma.']],
+ hlr:['Bara asıl, kollar düz.','Karnını sıkarak bacaklarını yere paralel veya daha yukarı kaldır.','Sallanmadan kontrollü indir.',['Hareketi kalçayı kıvırarak bitir.','Momentum kullanma.']],
+ crunch:['Sırtüstü yat, dizler bükük, eller göğüste.','Karnını sıkarak omuzlarını yerden kaldır.','Yavaşça geri in.',['Boynu çekme.','Bel yerde kalsın.']],
+ leglower:['Sırtüstü yat, kollar yanlarda.','Bacakları düz şekilde dikey konuma kaldır.','Belini yerden ayırmadan yavaşça indir.',['Bel kalkıyorsa daha az indir.','Kontrollü çalış.']],
+ ccrunch:['Yüksek makaraya halat tak, makinenin önünde diz çök.','Halatı başının yanında tutarak gövdeni aşağı kıvır.','Kontrollü şekilde doğrul.',['Kalçadan değil karından bük.','Kolları sabit tut.']],
+ abwheel:['Diz çök, tekerleği omuzlarının altında tut.','Karnını sıkarak tekerleği öne doğru yuvarla.','Belini çökertmeden geri çek.',['Bel çukurlaşmasın.','Mesafeyi kademeli artır.']],
+ plank:['Ön kolların yerde, dirsekler omuz altında.','Vücudunu baştan topuğa düz bir çizgide tut.','Süre boyunca karın ve kalçayı sıkı tut.',['Kalça düşmesin.','Nefesini tutma.']],
+ russian:['Otur, gövdeni geriye eğ, ayakları hafif kaldır.','Ellerini birleştirip gövdeni sağa sola döndür.','Her yanda kontrollü dur.',['Hareket gövdeden, kollardan değil.','Sırt düz kalsın.']],
+ backext:['Kalçanı pedin üstüne, ayaklarını sabitleyicilere yerleştir.','Gövdeni kalçadan aşağı indir.','Bel ve kalçayı sıkarak gövdeyle bacaklar düz çizgi olana dek kalk.',['Tepede aşırı bükülme.','Kontrollü çalış.']],
+ nordic:['Diz çök, ayak bileklerini sabitle.','Gövdeni düz tutarak öne doğru yavaşça bırak.','Kontrol bitince ellerle yakala, itip başa dön.',['İnişi olabildiğince yavaş yap.','Kalça kırılmasın.']],
+ hipabd:['Makineye otur, pedler dizlerin dışında.','Bacaklarını dışa doğru aç.','Kontrollü kapat.',['Gövdeyi öne arkaya sallama.','Kalça yan kaslarını hisset.']],
+ hipadd:['Makineye otur, pedler dizlerin içinde.','Bacaklarını içe doğru birleştir.','Kontrollü aç.',['Ağırlığı çarptırma.','Tam açıklıkta çalış.']],
+ jjack:['Ayaklar bitişik, kollar yanda dur.','Zıplayarak ayakları aç, kolları başının üstüne kaldır.','Tekrar zıplayarak başlangıca dön.',['Parmak uçlarında yumuşak in.','Ritmi koru.']],
+ jrope:['İpi bilek hareketiyle çevir, dirsekler gövdeye yakın.','Parmak uçlarında alçak sıçramalarla zıpla.','Ritmi sabit tut.',['Yüksek zıplama gereksiz.','Omuzlar gevşek.']],
+ bike:['Seleyi pedal en alttayken diz hafif bükük kalacak şekilde ayarla.','Pedalları dairesel ve düzenli çevir.','Direnci hedef nabzına göre ayarla.',['Dizler içe kaçmasın.','Gövde sabit kalsın.']],
+ rower:['Ayakları sabitle, kollar uzanmış şekilde öne kay.','Önce bacaklarla it, sonra gövdeyi geriye aç, en son kolları göğsüne çek.','Tersi sırayla öne dön: kollar, gövde, bacaklar.',['Gücün çoğu bacaklardan gelir.','Sırt düz kalsın.']],
+ ellip:['Pedallara bas, tutacakları kavra.','Bacak ve kolları koordineli hareket ettir.','Direnci kademeli artır.',['Gövde dik.','Topukları kaldırma.']],
+ stair:['Makineye çık, tutacaklara hafifçe dokun.','Tam adımlarla düzenli tempoda bas.','Hızı hedef nabzına göre ayarla.',['Tutacaklara yaslanma.','Ayağın tamamıyla bas.']],
+ swim:['Vücudu suda yatay ve düz tut.','Kollarla sırayla uzun çekişler yap, bacaklarla küçük vuruşlar at.','Nefesi yana dönerek al.',['Baş nötr, yüzün suya baksın.','Ritmik nefes al.']],
+ burpee:['Dik dur, çömel ve ellerini yere koy.','Bacakları geriye atarak şınav pozisyonuna geç.','Bacakları öne getir, kalk ve yukarı zıpla.',['Bel çökmesin.','Ritmini koru.']],
+ clean:['Deadlift pozisyonunda barı kavra.','Barı uyluklara kadar kaldır, ardından kalçayı patlayıcı açıp omuz silkerek barı yukarı çek.','Dirsekleri hızla öne çevirip barı ön omuzlarda karşıla.',['Bar vücuda yakın kalsın.','Teknik öğrenilmeden ağır yükleme.']],
+ invrow:['Barın altında uzan, barı kavra, topuklar yerde.','Vücudu düz tutarak göğsünü bara çek.','Kontrollü şekilde kolları uzat.',['Kalça düşmesin.','Kürek kemiklerini sık.']],
+ stand:['Başlangıç pozisyonunu al, karnını sık.','Hareketi tam açıklıkta, kontrollü yap.','Başlangıca dön.',['Ağırlığı değil tekniği önceliklendir.','Nefesini düzenli al.']]
+};
+const INSX={good_morning:['Barı squat gibi trapezine yerleştir, dizler hafif bükük.','Kalçanı geri iterek gövdeni yere paralele yakın eğ.','Kalçayı ileri iterek dik dur.',['Sırt düz kalsın.','Hafif ağırlıkla başla.']],
+ goblet:['Dambılı veya kettlebell’i göğsünün önünde dikey tut.','Dirseklerin dizlerinin iç tarafından geçecek şekilde çömel.','Topuklardan iterek kalk.',['Squat tekniğini öğrenmek için ideal.','Gövde dik kalsın.']],
+ hammer:['Dambılları avuçlar birbirine bakacak şekilde tut.','Dirsekten bükerek dambılları omuzlarına kaldır.','Kontrollü indir.',['Ön kol ve brachialis’i de çalıştırır.','Dirsekler sabit.']],
+ farmer:INS.farmer,side_plank:['Yan yat, ön kolun omzunun altında.','Kalçanı kaldırarak vücudunu düz bir çizgiye getir.','Süre boyunca tut, sonra taraf değiştir.',['Kalça düşmesin.','Üst kolu yukarı uzatabilirsin.']],
+ decl_crunch:['Ters eğimli banka ayaklarını sabitleyerek uzan.','Karnını sıkarak gövdeni yukarı kıvır.','Yavaşça geri in.',['Boynu çekme.','Kontrollü in.']],
+ sumo_dl:['Ayaklar geniş, parmak uçları dışa; barı bacakların arasından dar kavra.','Göğsü kaldır, kalçayı indir, barı yerden kopar.','Kalçayı ileri iterek dik dur.',['Dizler ayak yönünde dışa itilsin.','Sırt düz.']],
+ chinup:['Barı avuçlar sana bakacak şekilde omuz genişliğinde kavra.','Çeneni barın üstüne çek.','Kontrollü in.',['Biceps daha fazla çalışır.','Tam açıklıkta çalış.']],
+ assist_pullup:['Dizlerini veya ayaklarını destek pedine koy.','Barfiks gibi çenen barı geçene dek çek.','Kontrollü in.',['Ağırlık arttıkça yardım artar.','Zamanla desteği azalt.']],
+ air_squat:['Ayaklar omuz genişliğinde, kollar öne uzanmış.','Kalçayı geri ve aşağı göndererek çömel.','Topuklardan iterek kalk.',['Isınma ve dayanıklılık için ideal.','Dizler ayak yönünde.']],
+ sldl:['Ayaklar kalça genişliğinde, dizler neredeyse düz.','Kalçadan menteşe yapıp barı ayak bileklerine doğru indir.','Kalçayı ileri iterek dik dur.',['Arka bacakta güçlü gerilme hissedilir.','Sırt düz.']]};
+function insOf(id){return INSX[id]||INS[patOf(id).pn]||INS.stand}
+/* body map */
+const BM={front:{omuz:[['c',-19,46,7],['c',19,46,7]],gogus:[['e',-9,56,9.5,7],['e',9,56,9.5,7]],biceps:[['e',-24,70,4.5,10],['e',24,70,4.5,10]],onkol:[['e',-27,95,4,11],['e',27,95,4,11]],karin:[['r',-8,66,16,30]],quad:[['e',-8,130,7,20],['e',8,130,7,20]],trapez:[['e',-8,39,5,3],['e',8,39,5,3]],baldir:[['e',-9,166,3.5,9],['e',9,166,3.5,9]]},
+ back:{trapez:[['p','0,32 13,45 0,62 -13,45']],omuz:[['c',-19,46,7],['c',19,46,7]],sirt:[['e',-10,64,8,13],['e',10,64,8,13]],triceps:[['e',-24,70,4.5,10],['e',24,70,4.5,10]],onkol:[['e',-27,95,4,11],['e',27,95,4,11]],bel:[['r',-6,76,12,17]],kalca:[['e',-8,104,8.5,8],['e',8,104,8.5,8]],hams:[['e',-8,133,7,17],['e',8,133,7,17]],baldir:[['e',-9,165,5,10],['e',9,165,5,10]]}};
+function silh(cx){const c='var(--sf2)';return ci([cx,16],11,c)+ln([cx,24],[cx,34],8,c)+`<polygon points="${cx-19},38 ${cx+19},38 ${cx+15},98 ${cx+16},110 ${cx-16},110 ${cx-15},98" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`+
+ ln([cx-21,42],[cx-25,78],9,c)+ln([cx-25,78],[cx-28,112],8,c)+ln([cx+21,42],[cx+25,78],9,c)+ln([cx+25,78],[cx+28,112],8,c)+ln([cx-8,108],[cx-9,150],13,c)+ln([cx-9,150],[cx-10,192],10,c)+ln([cx+8,108],[cx+9,150],13,c)+ln([cx+9,150],[cx+10,192],10,c)}
+function bodyMap(lv,col='var(--red)'){const shp=(cx,s,fill)=>s[0]==='c'?ci([cx+s[1],s[2]],s[3],fill):s[0]==='e'?`<ellipse cx="${cx+s[1]}" cy="${s[2]}" rx="${s[3]}" ry="${s[4]}" fill="${fill}"/>`:s[0]==='r'?`<rect x="${cx+s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="3" fill="${fill}"/>`:`<polygon points="${s[1].split(' ').map(p=>{const[a,b]=p.split(',');return(cx+ +a)+','+b}).join(' ')}" fill="${fill}"/>`;
+ const L={...lv};if(L.tum){for(const k of Object.keys(MUS))L[k]=Math.max(L[k]||0,L.tum*.6)}if(L.kardiyo){for(const k of['quad','hams','baldir','kalca'])L[k]=Math.max(L[k]||0,L.kardiyo*.6)}
+ const draw=(cx,set)=>Object.entries(set).map(([m,ss])=>ss.map(s=>shp(cx,s,L[m]?`color-mix(in srgb,${col} ${Math.round(25+75*Math.min(1,L[m]))}%,var(--sf2))`:'var(--line)')).join('')).join('');
+ return`<svg viewBox="0 0 200 200" class="bmap" role="img" aria-label="Çalışan kaslar">${silh(50)+draw(50,BM.front)+silh(150)+draw(150,BM.back)}<text x="50" y="199" text-anchor="middle">Ön</text><text x="150" y="199" text-anchor="middle">Arka</text></svg>`}
+
 
 /* ---------- state ---------- */
 const LS='kuvvet:v1';
@@ -479,7 +810,7 @@ function vTrain(){return `<button class="btn pri full" data-act="startEmpty">${I
 /* ---------- EXERCISES ---------- */
 function exList(q,f){q=(q||'').toLocaleLowerCase('tr');return Object.values(EXM).filter(e=>(!f||e.m===f||(f==='custom'&&e.custom))&&(!q||(e.name+' '+MUS[e.m]+' '+EQ[e.e]).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'tr'))}
 function exCount(){const c={};for(const w of wlist())for(const x of w.exercises)if(doneSets(x).length)c[x.exId]=(c[x.exId]||0)+1;return c}
-function avatar(e){return `<div class="av" style="background:${MCOL[e.m]||'#555'}">${esc(e.name.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g,'').slice(0,2).toUpperCase())}</div>`}
+function avatar(e){return `<div class="av thumb" style="background:color-mix(in srgb,${MCOL[e.m]||'#555'} 14%,var(--sf))">${thumbSVG(e.id)}</div>`}
 function vEx(){const cnt=exCount();const list=exList(UI.exQ,UI.exFilter);
  return `<input id="exQ" type="search" placeholder="Egzersiz ara (ör. bench, sırt, dambıl)" value="${esc(UI.exQ)}" autocomplete="off">
  <div class="chips" style="margin:10px 0 4px"><button class="chip ${!UI.exFilter?'on':''}" data-act="exF" data-v="">Tümü</button>${S.custom.length?`<button class="chip ${UI.exFilter==='custom'?'on':''}" data-act="exF" data-v="custom">Özel</button>`:''}${Object.entries(MUS).map(([k,v])=>`<button class="chip ${UI.exFilter===k?'on':''}" data-act="exF" data-v="${k}">${v}</button>`).join('')}</div>
@@ -502,7 +833,7 @@ function vMe(){const all=wlist();let vol=0,dur=0,sets=0;for(const w of all){cons
  <div class="bx">${weeks.map((w,i)=>`<span>${i%2?'':fmtShort(w.t).replace(' ','<br>')}</span>`).join('')}</div>
  <p class="sm mute" style="margin:8px 0 0">Bu hafta: <b style="color:var(--ink)">${Math.round(weeks[11][met]).toLocaleString('tr-TR')} ${lbl}</b> · 12 hafta ortalaması ${Math.round(weeks.reduce((a,w)=>a+w[met],0)/12).toLocaleString('tr-TR')} ${lbl}</p></div>
  <div class="sec"><div class="sech"><h2>Kas dağılımı</h2><span class="sm mute">son 30 gün, çalışma setleri</span></div>
- ${mlist.length?mlist.map(([k,v])=>`<div class="hb"><span>${MUS[k]}</span><i style="width:${Math.max(3,100*v/mm)}%;background:${MCOL[k]}"></i><span class="tn" style="text-align:right">${Math.round(v*10)/10}</span></div>`).join(''):'<p class="mute sm">Antrenman kaydettikçe hangi kasa ne kadar set yaptığını burada göreceksin. Haftada kas başına 10–20 set, hipertrofi için yaygın kabul gören aralıktır.</p>'}</div>
+ ${mlist.length?`<div class="mgrid">${bodyMap(Object.fromEntries(mlist.map(([k,v])=>[k,v/mm])),'var(--blue)')}<div>`+mlist.map(([k,v])=>`<div class="hb"><span>${MUS[k]}</span><i style="width:${Math.max(3,100*v/mm)}%;background:${MCOL[k]}"></i><span class="tn" style="text-align:right">${Math.round(v*10)/10}</span></div>`).join('')+'</div></div>':'<p class="mute sm">Antrenman kaydettikçe hangi kasa ne kadar set yaptığını burada göreceksin. Haftada kas başına 10–20 set, hipertrofi için yaygın kabul gören aralıktır.</p>'}</div>
  <div class="sec"><div class="sech"><h2>Takvim</h2><span class="sm mute">son 18 hafta</span></div><div class="heat">${heat}</div></div>
  <div class="sec"><div class="sech"><h2>Vücut ölçüleri</h2><button class="btn sm" data-act="addMeasure">${IC.plus}Ölçü ekle</button></div>
  ${bw.length>1?`<div class="chart" data-chart="bw"></div>`:''}
@@ -589,7 +920,7 @@ function exCard(w,x,i,sl){const e=exOf(x.exId);const live=w.mode==='live',rt=w.m
    ${rt?`<button class="ck" data-act="delSet" aria-label="Seti sil">${IC.x}</button>`:`<button class="ck ${s.done?'on':''}" data-act="toggleSet" aria-label="Seti tamamla">${IC.check}</button>`}</div>`}).join('');
  const restV=x.rest??S.settings.rest;
  return `<div class="ex ${x.ss?'ss':''}" id="ex-${x.id}">${x.ss?`<div class="sstag">Süperset ${sl[x.ss]}</div>`:''}
- <div class="exh"><button class="exn" data-act="exDetail" data-id="${e.id}">${esc(e.name)}</button><button class="icb" data-act="exMenu" data-x="${x.id}" aria-label="Egzersiz menüsü">${IC.dots}</button></div>
+ <div class="exh"><button class="exth" data-act="exDetail" data-id="${e.id}" aria-label="Nasıl yapılır" style="background:color-mix(in srgb,${MCOL[e.m]||'#555'} 14%,var(--sf))">${thumbSVG(e.id)}</button><button class="exn" data-act="exDetail" data-id="${e.id}">${esc(e.name)}</button><button class="icb" data-act="exMenu" data-x="${x.id}" aria-label="Egzersiz menüsü">${IC.dots}</button></div>
  <textarea class="note" rows="1" data-x="${x.id}" data-f="exnote" placeholder="Egzersiz notu…">${esc(x.note||'')}</textarea>
  <div class="hint">${!rt?`<button data-act="restSet" data-x="${x.id}">${IC.clock.replace('class="ic"','class="ic" style="width:14px;height:14px;vertical-align:-2px"')} Dinlenme ${restV?clock(restV):'kapalı'}</button>`:`<button data-act="restSet" data-x="${x.id}">Dinlenme ${restV?clock(restV):'kapalı'}</button>`}
  ${sug?`<button data-act="applySug" data-x="${x.id}">Öneri: ${fmtW(sug.kg)} ${U()} × ${sug.reps} (${sug.txt})</button>`:''}
@@ -659,18 +990,28 @@ function openWDetail(id){openSheet(()=>{const w=S.workouts[id];if(!w||w.deleted)
 function wText(w){const st=wStats(w);let t=`${w.name} — ${fmtDate(w.start)}\n${fmtDur(st.dur)} · ${fmtVol(st.vol)} ${U()} · ${st.sets} set\n`;for(const x of w.exercises){const e=exOf(x.exId);t+=`\n${e.name}\n`;x.sets.forEach((s,i)=>{t+=`  ${s.type==='w'?'Ö':i+1}: ${prevTxt(e,s)}${s.pr?' 🏆':''}\n`})}return t}
 
 /* ---------- exercise detail ---------- */
-function openExDetail(id){openSheet(()=>{const e=exOf(id);const h=history(id);const b=bests(id);
+let exTab='how';
+function openExDetail(id){exTab=history(id).length?'sum':'how';openSheet(()=>{const e=exOf(id);const h=history(id);const b=bests(id);
  const chartOpts=e.k==='w'?[['e1rm','1RM'],['kg','Ağırlık'],['vol','Hacim']]:e.k==='bw'?[['reps','Tekrar']]:[['sec','Süre']];if(!chartOpts.find(o=>o[0]===UI.exChart))UI.exChart=chartOpts[0][0];
  const rm=e.k==='w'&&b.e1?[1,2,3,5,8,10,12].map(r=>{const w=S.settings.formula==='brzycki'?b.e1*(37-r)/36:b.e1/(1+(r===1?0:r/30));return`<tr><td>${r} RM</td><td class="tn">${fmtW(Math.round(w*2)/2)} ${U()}</td><td class="tn mute">%${Math.round(100*w/b.e1)}</td></tr>`}).join(''):'';
- return `${sheetHead(esc(e.name),e.custom?`<button class="btn sm" data-act="editCustom" data-id="${e.id}">Düzenle</button>`:'')}
- <div class="row wr" style="gap:6px;margin:-4px 0 12px"><span class="chip" style="background:${MCOL[e.m]};color:#fff">${MUS[e.m]}</span>${e.sec.map(s=>`<span class="chip">${MUS[s]||s}</span>`).join('')}<span class="chip">${EQ[e.e]||''}</span></div>
- ${h.length?`${chartOpts.length>1?`<div class="seg" style="margin-bottom:8px">${chartOpts.map(([k,v])=>`<button class="${UI.exChart===k?'on':''}" data-act="exChart" data-v="${k}">${v}</button>`).join('')}</div>`:''}
+ const ins=insOf(id);const lv={[e.m]:1};for(const m of e.sec)if(!lv[m])lv[m]=.42;
+ const empty=`<p class="mute">Bu egzersizi henüz kaydetmedin. İlk seti yaptığında ilerleme grafiği, rekorlar ve tekrar maksimumu tablosu burada belirir.</p>`;
+ let body='';
+ if(exTab==='how')body=`<div class="howg"><div>${bodyMap(lv)}<div class="row wr" style="gap:6px;justify-content:center;margin-top:6px"><span class="chip" style="background:${MCOL[e.m]};color:#fff">${MUS[e.m]}</span>${e.sec.map(s=>`<span class="chip">${MUS[s]||s}</span>`).join('')}</div></div>
+  <div><h3 style="margin-bottom:8px">Nasıl yapılır</h3><ol class="steps">${ins.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="tips"><b>İpuçları</b><ul style="margin:6px 0 0;padding-left:18px">${ins[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`;
+ else if(exTab==='sum')body=h.length?`${chartOpts.length>1?`<div class="seg" style="margin-bottom:8px">${chartOpts.map(([k,v])=>`<button class="${UI.exChart===k?'on':''}" data-act="exChart" data-v="${k}">${v}</button>`).join('')}</div>`:''}
  <div class="chart" data-chart="ex:${e.id}"></div>
  <div class="recs" style="margin:14px 0">${e.k==='w'?`<div><b>${fmtW(b.kg)}</b>en ağır (${U()})</div><div><b>${fmtW(Math.round(b.e1*10)/10)}</b>tahmini 1RM</div><div><b>${fmtVol(b.vol)}</b>en iyi set hacmi</div><div><b>${b.reps}</b>en çok tekrar</div>`:e.k==='bw'?`<div><b>${b.reps}</b>en çok tekrar</div><div><b>${h.length}</b>antrenman</div>`:e.k==='t'?`<div><b>${fmtDur(b.sec)}</b>en uzun</div><div><b>${h.length}</b>antrenman</div>`:`<div><b>${b.km} km</b>en uzun</div><div><b>${h.length}</b>antrenman</div>`}</div>
- ${rm?`<h3 style="margin-bottom:6px">Tekrar maksimumları</h3><table style="margin-bottom:16px"><tbody>${rm}</tbody></table>`:''}
- <h3 style="margin-bottom:6px">Geçmiş</h3>${h.slice(0,25).map(x=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row sp"><b>${esc(x.w.name)}</b><span class="sm mute">${fmtShort(x.w.start)}</span></div><div class="sm tn">${x.sets.map(s=>esc(prevTxt(e,s))+(s.pr?' 🏆':'')).join(' · ')}</div></div>`).join('')}`:
- `<p class="mute">Bu egzersizi henüz kaydetmedin. İlk seti yaptığında ilerleme grafiği, rekorlar ve tekrar maksimumu tablosu burada belirir.</p>`}`})}
-
+ ${rm?`<h3 style="margin-bottom:6px">Tekrar maksimumları</h3><table style="margin-bottom:6px"><tbody>${rm}</tbody></table>`:''}`:empty;
+ else body=h.length?h.slice(0,40).map(x=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row sp"><b>${esc(x.w.name)}</b><span class="sm mute">${fmtShort(x.w.start)}</span></div><div class="sm tn">${x.sets.map(s=>esc(prevTxt(e,s))+(s.pr?' 🏆':'')).join(' · ')}</div></div>`).join(''):empty;
+ return `${sheetHead(esc(e.name),e.custom?`<button class="btn sm" data-act="editCustom" data-id="${e.id}">Düzenle</button>`:'')}
+ <div class="stage" style="--mc:${MCOL[e.m]||'#555'}"><svg viewBox="0 0 200 200" data-anim="${e.id}" role="img" aria-label="${esc(e.name)} hareket animasyonu">${animInner(e.id,.5)}</svg>
+ <div class="stagec"><button data-act="animSpeed">${AN.speed===1?'Yavaş':'Normal'}</button><button data-act="animPlay">${AN.paused?'Oynat':'Durdur'}</button></div></div>
+ <div class="seg" style="margin-bottom:14px">${[['how','Nasıl yapılır'],['sum','İlerleme'],['hist','Geçmiş']].map(([k,v])=>`<button class="${exTab===k?'on':''}" data-act="exTab" data-v="${k}">${v}</button>`).join('')}</div>${body}`})}
+const AN={paused:matchMedia('(prefers-reduced-motion: reduce)').matches,speed:1};
+function animTick(now){if(!AN.paused){const els=document.querySelectorAll('svg[data-anim]');for(const el of els){const id=el.dataset.anim;const P=PAT[patOf(id).pn]||PAT.stand;el.innerHTML=animInner(id,((now*AN.speed)/(P.d||2600))%1)}}requestAnimationFrame(animTick)}
+requestAnimationFrame(animTick);
+window.__K={animInner,thumbSVG,bodyMap,PAT,EXP,LIB,insOf};
 /* ---------- custom exercise ---------- */
 function customSheet(id){const e=id?S.custom.find(c=>c.id===id):{name:'',m:'gogus',e:'db',k:'w',sec:[]};
  openSheet(()=>`${sheetHead(id?'Özel egzersizi düzenle':'Özel egzersiz')}
@@ -773,6 +1114,9 @@ const A={
  exF(b){UI.exFilter=b.dataset.v;renderView()},
  exDetail(b){openExDetail(b.dataset.id)},
  exChart(b){UI.exChart=b.dataset.v;saveLocal();renderSheet()},
+ exTab(b){exTab=b.dataset.v;renderSheet()},
+ animPlay(){AN.paused=!AN.paused;renderSheet()},
+ animSpeed(){AN.speed=AN.speed===1?.5:1;renderSheet()},
  newCustom(){customSheet()},
  editCustom(b){customSheet(b.dataset.id)},
  saveCustom(b){const name=$('#cName').value.trim();if(!name){toast('Bir ad yaz');return}const id=b.dataset.id;const o={id:id||'c_'+uid(),name,m:$('#cM').value,e:$('#cE').value,k:$('#cK').value,sec:[],custom:true};
