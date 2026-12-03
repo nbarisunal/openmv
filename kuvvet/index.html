@@ -779,11 +779,19 @@ function cycleView3(){const presets=V3.view3==='f'?[62,90,20,-35]:[34,0,90,-40];
 const LS='kuvvet:v1';
 const DEF={settings:{unit:'kg',rest:90,sound:true,formula:'epley',bar:20,plates:[25,20,15,10,5,2.5,1.25],goal:3,autoRest:true},routines:[],custom:[],measures:[],coreAt:0,workouts:{},active:null};
 let S=clone(DEF);
+/* ---------- native app bridge (Capacitor iOS build; inert on the web) ---------- */
+const NAT=(()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!C.registerPlugin)return null;const r=n=>C.registerPlugin(n);return{hap:r('Haptics'),ln:r('LocalNotifications'),pref:r('Preferences'),fs:r('Filesystem'),share:r('Share')}}catch(e){return null}})();
+function natHap(k){if(NAT)NAT.hap.impact({style:k||'LIGHT'}).catch(()=>{})}
+function natDone(){if(NAT)NAT.hap.notification({type:'SUCCESS'}).catch(()=>{})}
+let natAsked=false;
+async function natAsk(){if(!NAT||natAsked)return;natAsked=true;try{const p=await NAT.ln.checkPermissions();if(p.display==='prompt'||p.display==='prompt-with-rationale')await NAT.ln.requestPermissions()}catch(e){}}
+async function natRestNotify(on){if(!NAT)return;try{await NAT.ln.cancel({notifications:[{id:7}]})}catch(e){}if(!on||!REST||REST.end<=Date.now()+1500)return;try{await NAT.ln.schedule({notifications:[{id:7,title:'Dinlenme bitti',body:REST.name?`Sıradaki set: ${REST.name}`:'Sıradaki sete geç!',schedule:{at:new Date(REST.end),allowWhileIdle:true},sound:'default'}]})}catch(e){}}
 try{const raw=localStorage.getItem(LS);if(raw){const d=JSON.parse(raw);S={...clone(DEF),...d,settings:{...DEF.settings,...(d.settings||{})}}}}catch(e){}
 let UI={tab:'home',exFilter:'',exQ:'',statMetric:'vol',exChart:'e1rm',minimized:false,histAll:false};
 try{const u=JSON.parse(localStorage.getItem(LS+':ui')||'{}');UI={...UI,...u,minimized:false}}catch(e){}
 let saveT=0;
-function saveLocal(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+':ui',JSON.stringify({tab:UI.tab,statMetric:UI.statMetric,exChart:UI.exChart}))}catch(e){}},250)}
+function saveLocal(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+':ui',JSON.stringify({tab:UI.tab,statMetric:UI.statMetric,exChart:UI.exChart}))}catch(e){}if(NAT)NAT.pref.set({key:LS,value:JSON.stringify(S)}).catch(()=>{})},250)}
+if(NAT&&!localStorage.getItem(LS))NAT.pref.get({key:LS}).then(r=>{if(r&&r.value&&!localStorage.getItem(LS)){localStorage.setItem(LS,r.value);location.reload()}}).catch(()=>{});
 
 const exMap=()=>{const m={};for(const e of LIB)m[e.id]=e;for(const e of S.custom)m[e.id]=e;return m};
 let EXM=exMap();
@@ -1062,11 +1070,11 @@ function checkPR(w,x,s,silent){const e=exOf(x.exId);s.pr=false;if(!isWork(s)||!s
 
 /* rest timer */
 let REST=null;/* {end,total} */
-function startRest(sec,name){if(!sec)return;REST={end:Date.now()+sec*1000,total:sec,name};renderRest()}
+function startRest(sec,name){if(!sec)return;REST={end:Date.now()+sec*1000,total:sec,name};natAsk();renderRest()}
 function renderRest(){const el=$('#rest');const w=A_();if(!REST||!w||UI.minimized||w.mode!=='live'){el.hidden=true;return}const left=(REST.end-Date.now())/1000;
  el.hidden=false;el.innerHTML=`<div class="wrap"><div class="row sp"><div><div class="sm" style="opacity:.75">Dinlenme · ${esc(REST.name||'')}</div><div class="t tn" id="restT">${clock(Math.max(0,left))}</div></div><div class="row"><button class="btn sm" data-act="restAdj" data-v="-15">−15</button><button class="btn sm" data-act="restAdj" data-v="15">+15</button><button class="btn sm" data-act="restSkip">Geç</button></div></div><div class="bar"><i id="restB" style="width:${Math.max(0,100*left/REST.total)}%"></i></div></div>`}
 setInterval(()=>{const w=A_();if(w&&w.mode==='live'){const c=document.getElementById('woClock');if(c)c.textContent=clock((Date.now()-w.start)/1000);const m=document.getElementById('miniT');if(m)m.textContent=clock((Date.now()-w.start)/1000)}
- if(REST){const left=(REST.end-Date.now())/1000;const t=document.getElementById('restT');if(t)t.textContent=clock(Math.max(0,left));const b=document.getElementById('restB');if(b)b.style.width=Math.max(0,100*left/REST.total)+'%';if(left<=0){REST=null;beep(3);toast('Dinlenme bitti, sıradaki set!');renderRest()}}},500);
+ if(REST){const left=(REST.end-Date.now())/1000;const t=document.getElementById('restT');if(t)t.textContent=clock(Math.max(0,left));const b=document.getElementById('restB');if(b)b.style.width=Math.max(0,100*left/REST.total)+'%';if(left<=0){REST=null;beep(3);natDone();toast('Dinlenme bitti, sıradaki set!');renderRest()}}},500);
 
 /* ---------- finish ---------- */
 function finishWO(){const w=A_();
@@ -1199,6 +1207,7 @@ function settingsHTML(){const s=S.settings;return `${sheetHead('Ayarlar')}
 
 /* ---------- export / import ---------- */
 async function doExport(){const data=JSON.stringify({app:'kuvvet',v:1,exported:new Date().toISOString(),settings:S.settings,routines:S.routines,custom:S.custom,measures:S.measures,workouts:Object.values(S.workouts).filter(w=>!w.deleted)},null,1);const fn=`kuvvet-yedek-${new Date().toISOString().slice(0,10)}.json`;
+ if(NAT){try{const r=await NAT.fs.writeFile({path:fn,data,directory:'CACHE',encoding:'utf8'});await NAT.share.share({title:'Kuvvet yedeği',url:r.uri})}catch(e){}return}
  try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:fn,data});toast('Yedek kaydedildi');return}}catch(e){if(e&&e.code==='declined')return}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Yedek indiriliyor')}catch(e){toast('Bu görünümde dosya kaydedilemiyor')}}
 function doImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i);i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='kuvvet'||!Array.isArray(d.workouts))throw 0;
@@ -1251,7 +1260,7 @@ const A={
  delSet(b){const r=b.closest('.sr');const{x,s}=findSet(r.dataset.x,r.dataset.s);x.sets=x.sets.filter(o=>o!==s);woChanged(true)},
  addSet(b){const w=A_();const x=w.exercises.find(x=>x.id===b.dataset.x);const last=x.sets[x.sets.length-1];const s=newSet(last&&last.type!=='w'?last.type:'n');if(last){s.tk=last.kg??last.tk;s.tr=last.reps??last.tr;s.ts=last.sec??last.ts;s.tkm=last.km??last.tkm;if(w.mode==='routine'){s.kg=last.kg;s.reps=last.reps;s.sec=last.sec;s.km=last.km}}x.sets.push(s);woChanged(true)},
  usePrev(b){const r=b.closest('.sr');const{w,x,s}=findSet(r.dataset.x,r.dataset.s);const e=exOf(x.exId);const p=(lastSets(x.exId,w.id)||[])[x.sets.indexOf(s)];if(!p)return;s.kg=p.kg;s.reps=p.reps;s.sec=p.sec;s.km=p.km;woChanged(true)},
- toggleSet(b){unlockAudio();const r=b.closest('.sr');const{w,x,s}=findSet(r.dataset.x,r.dataset.s);const e=exOf(x.exId);
+ toggleSet(b){unlockAudio();natHap();const r=b.closest('.sr');const{w,x,s}=findSet(r.dataset.x,r.dataset.s);const e=exOf(x.exId);
   if(!s.done){const{v1,v2}=readInputs(e,s,r);applyVals(e,s,v1,v2);
    const ok=e.k==='w'?s.reps!=null:e.k==='bw'?s.reps!=null:e.k==='t'?s.sec!=null:(s.km!=null||s.sec!=null);if(!ok){toast('Önce değerleri gir');r.querySelector('input').focus();return}
    s.done=true;checkPR(w,x,s);
@@ -1326,7 +1335,7 @@ function applyValsKeep(e,s,i1,i2){const v1=num(i1.value),v2=i2?num(i2.value):nul
  if(s.done){const w=A_();const x=w.exercises.find(x=>x.sets.includes(s));checkPR(w,x,s,true)}}
 function autoGrow(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('.sr')){ev.preventDefault();const ins=[...document.querySelectorAll('#woBody .sr input')];const i=ins.indexOf(ev.target);if(ins[i+1])ins[i+1].focus();else ev.target.blur()}if(ev.key==='Escape'&&sheetStack.length)closeSheet()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.active&&S.active.mode==='live'&&!UI.minimized)keepAwake(true)});
+document.addEventListener('visibilitychange',()=>{natRestNotify(document.visibilityState==='hidden');if(document.visibilityState==='visible'&&S.active&&S.active.mode==='live'&&!UI.minimized)keepAwake(true)});
 
 /* ---------- boot ---------- */
 rerender();

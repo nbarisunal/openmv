@@ -1,0 +1,15 @@
+{
+  "appId": "com.nbarisunal.kuvvet",
+  "appName": "Kuvvet",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff",
+    "scheme": "Kuvvet"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": ["sound", "banner"]
+    }
+  }
+}
